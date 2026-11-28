@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import appConfig from '../app.json';
 import { initAnalytics } from './analytics';
 import { defaultApiUrl, deviceName, tokenStore } from './platform';
 
@@ -7,6 +8,7 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? defaultApiUrl;
 const TOKEN_KEY = 'phonebook.token';
 
 const DEVICE_NAME = deviceName();
+const APP_VERSION: string = appConfig.expo.version;
 
 export type SyncContact = { name: string; phone: string };
 export type SyncResult = { added: number; skipped: number; total: number };
@@ -69,6 +71,7 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string |
         'Content-Type': 'application/json',
         'X-Device-Name': DEVICE_NAME,
         'X-Platform': Platform.OS, // android | ios | web: the dashboard's channel mix
+        'X-App-Version': APP_VERSION, // versions in use (Oduma Corp admin)
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
     });

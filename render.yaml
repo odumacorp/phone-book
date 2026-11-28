@@ -30,6 +30,8 @@ services:
         generateValue: true
       - key: ANTHROPIC_API_KEY  # optional: AI answers in the /help chat
         sync: false
+      - key: STATS_API_TOKEN  # optional: lets odumacorp.com's admin read usage totals (/api/stats/app); same value there as PHONEBOOK_STATS_TOKEN
+        sync: false
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

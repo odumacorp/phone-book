@@ -38,6 +38,8 @@ def demo():
 
 
 def _site_page(page):
+    from pb.app_stats import record_page_view
+    record_page_view("/demo" if page == "demo" else "/")
     photos = {f[:-5] for f in os.listdir(PHOTOS_DIR) if f.endswith(".webp")} if os.path.isdir(PHOTOS_DIR) else set()
     body = render_template("site/index.html", year=datetime.date.today().year, photos=photos, page=page).encode()
     response = app.response_class(body, mimetype="text/html")
@@ -62,6 +64,8 @@ def site_files(filename):
 def website():
     if not os.path.exists(os.path.join(WEB_DIR, "index.html")):
         return health()
+    from pb.app_stats import record_page_view
+    record_page_view("/app?start=register" if request.args.get("start") == "register" else "/app")
     response = send_from_directory(WEB_DIR, "index.html")
     response.headers["Cache-Control"] = "no-cache"  # always pick up a new build
     return response
@@ -117,6 +121,11 @@ ANDROID_APK_URL = "https://github.com/odumacorp/phone-book/releases/latest/downl
 @app.route("/android", methods=["GET"])
 @app.route("/download/android", methods=["GET"])
 def android_download():
-    """phone-book.odumacorp.com/android: the newest Android app (APK, published as a GitHub release)."""
+    """phone-book.odumacorp.com/android: the newest Android app (APK, published as a GitHub release). Each tap is counted
+    (pb/app_stats.py) for the download funnel; add ?ref=<where> to a link to tell sources apart."""
     from flask import redirect
-    return redirect(ANDROID_APK_URL, code=302)
+    from pb.app_stats import record_download_click
+    record_download_click("android")
+    response = redirect(ANDROID_APK_URL, code=302)
+    response.headers["Cache-Control"] = "no-store"  # every tap reaches us, so every tap is counted
+    return response

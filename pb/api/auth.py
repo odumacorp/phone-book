@@ -1,4 +1,5 @@
 import hashlib
+import re
 import secrets
 import time
 from flask import g, jsonify, request
@@ -39,6 +40,12 @@ def token_version(user):
     return hashlib.sha256(secret).hexdigest()[:16]
 
 
+def app_version():
+    """The app's version from X-App-Version (sent since 1.0.0's update), or None."""
+    v = request.headers.get("X-App-Version", "").strip()
+    return v if re.fullmatch(r"[0-9A-Za-z.+-]{1,20}", v) else None
+
+
 def make_token(user, keep_session=None):
     """A new app login. Its jti identifies the session so it can be listed and logged out on its own.
 
@@ -55,9 +62,11 @@ def make_token(user, keep_session=None):
     else:
         jti = secrets.token_urlsafe(12)
         device = " ".join(request.headers.get("X-Device-Name", "").split())[:60] or "Unknown device"
+        from pb.dashboard.track import api_channel
         execute(
-            "INSERT INTO app_sessions (jti, owner, device, version, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?)",
-            (jti, user["phone"], device, version, now, now),
+            "INSERT INTO app_sessions (jti, owner, device, version, created_at, last_seen, platform, app_version) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (jti, user["phone"], device, version, now, now, api_channel(), app_version()),
         )
     # A changed password or PIN logs out the other devices: record when and why
     execute(
@@ -106,7 +115,8 @@ def require_auth(view):
             return api_error("Please log in again.", 401)
         if jti:
             now = int(time.time())  # "last active", written at most once a minute
-            execute("UPDATE app_sessions SET last_seen = ? WHERE jti = ? AND last_seen < ?", (now, jti, now - 60))
+            execute("UPDATE app_sessions SET last_seen = ?, app_version = COALESCE(?, app_version) WHERE jti = ? AND last_seen < ?",
+                    (now, app_version(), jti, now - 60))
         g.jti = jti
         g.phone = user["phone"]
         return view(*args, **kwargs)

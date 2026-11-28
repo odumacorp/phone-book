@@ -323,7 +323,9 @@ def api_register_confirm():
         return api_error(*failed)
     if not set_pin(phone, pin):
         return api_error(ALREADY_REGISTERED, 409)
-    execute("UPDATE users SET name = ?, password_hash = ? WHERE phone = ?", (name, generate_password_hash(password), phone))
+    from pb.dashboard.track import api_channel
+    execute("UPDATE users SET name = ?, password_hash = ?, signup_channel = ? WHERE phone = ?",
+            (name, generate_password_hash(password), api_channel(), phone))
     email = clean_email(body.get("email"))
     if email:
         execute("INSERT INTO user_emails (owner, email, created_at) VALUES (?, ?, ?)", (phone, email, int(time.time())))
