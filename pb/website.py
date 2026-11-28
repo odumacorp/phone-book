@@ -27,8 +27,19 @@ PHOTOS_DIR = os.path.join(SITE_DIR, "img", "photos")
 def landing():
     """The public website. Photos appear once their files are in site/img/photos/ (<name>.webp); until then a styled
     placeholder describes the shot."""
+    return _site_page("home")
+
+
+@app.route("/demo", methods=["GET"])
+@app.route("/demo/", methods=["GET"])
+def demo():
+    """The interactive USSD demo (templates/site/_demo.html in the website's layout). Runs in the browser only."""
+    return _site_page("demo")
+
+
+def _site_page(page):
     photos = {f[:-5] for f in os.listdir(PHOTOS_DIR) if f.endswith(".webp")} if os.path.isdir(PHOTOS_DIR) else set()
-    body = render_template("site/index.html", year=datetime.date.today().year, photos=photos).encode()
+    body = render_template("site/index.html", year=datetime.date.today().year, photos=photos, page=page).encode()
     response = app.response_class(body, mimetype="text/html")
     if "gzip" in request.headers.get("Accept-Encoding", ""):  # ~90 KB of HTML becomes ~20 KB on slow mobile data
         response.set_data(gzip.compress(body, 6))

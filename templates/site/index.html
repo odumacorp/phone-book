@@ -5,6 +5,8 @@
 {%- set REGISTER = '/app?start=register' -%}
 {%- set PLATFORM = '/platform/' -%}
 {%- set DIAL = 'tel:*384*88041%23' -%}
+{%- set DEMO = page == 'demo' -%}
+{%- set H = '/' if DEMO else '' -%}
 {%- macro icon(name, cls='i') -%}<svg class="{{ cls }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"/></svg>{%- endmacro -%}
 {%- macro photo(name, alt, shot) -%}
   {%- if name in photos -%}
@@ -18,9 +20,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Remote Phonebook: your contacts on any phone | Oduma Corp</title>
-<meta name="description" content="Reach your contacts from any phone, even a basic phone with no internet: dial *384*88041#. Organisations put the right contacts, notices and reminders in every member's phone book.">
-<link rel="canonical" href="https://phone-book.odumacorp.com/">
+{% if DEMO %}<title>Try the demo: Remote Phonebook | Oduma Corp</title>{% else %}<title>Remote Phonebook: your contacts on any phone | Oduma Corp</title>{% endif %}
+{% if DEMO %}<meta name="description" content="Try Remote Phonebook in your browser: the same menu you get when you dial *384*88041# on any phone. Then test it with your own contacts.">{% else %}<meta name="description" content="Reach your contacts from any phone, even a basic phone with no internet: dial *384*88041#. Organisations put the right contacts, notices and reminders in every member's phone book.">{% endif %}
+<link rel="canonical" href="https://phone-book.odumacorp.com/{{ 'demo' if DEMO }}">
 <meta name="theme-color" content="#1F6FEB">
 <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -29,7 +31,7 @@
 <meta property="og:site_name" content="Remote Phonebook">
 <meta property="og:title" content="Remote Phonebook: your contacts, on any phone">
 <meta property="og:description" content="Dial *384*88041# from any phone to reach your contacts, no internet needed. For individuals, families and organisations in Kenya.">
-<meta property="og:url" content="https://phone-book.odumacorp.com/">
+<meta property="og:url" content="https://phone-book.odumacorp.com/{{ 'demo' if DEMO }}">
 <meta property="og:image" content="https://phone-book.odumacorp.com/site/img/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -148,6 +150,8 @@ section{padding:88px 0}
 .dial-chip .dot{width:34px;height:34px;border-radius:50%;background:var(--warm);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .dial-chip code{font:700 16px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--deep);letter-spacing:.02em}
 .hero-art{position:relative;height:520px;max-width:440px;width:100%;justify-self:center}
+.hero-art-col{display:flex;flex-direction:column;align-items:center;width:100%;justify-self:center}
+.hero-demo{margin-top:22px;background:var(--card)}
 .app-frame{position:absolute;right:0;top:0;width:250px;border-radius:34px;background:var(--ink);padding:9px;box-shadow:0 30px 60px rgba(15,27,51,.22)}
 .app-frame img{border-radius:26px;width:100%;aspect-ratio:1/2;object-fit:cover;object-position:top;background:#F5F7FB}
 .fp{position:absolute;left:0;bottom:0;width:190px;border-radius:30px 30px 40px 40px;background:linear-gradient(170deg,#2A3A5C,#0F1B33);padding:18px 14px 16px;box-shadow:0 26px 50px rgba(15,27,51,.3)}
@@ -455,12 +459,12 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
       <span><b>Remote Phonebook</b><small>by Oduma Corp</small></span>
     </a>
     <nav class="nav" id="drawer" aria-label="Main">
-      <a href="#services">Services</a>
-      <a href="#solutions">Solutions</a>
-      <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#security">Security</a>
-      <a href="#faq">FAQ</a>
+      <a href="{{ H }}#services">Services</a>
+      <a href="{{ H }}#solutions">Solutions</a>
+      <a href="{{ H }}#how">How it works</a>
+      <a href="{{ H }}#pricing">Pricing</a>
+      <a href="{{ H }}#security">Security</a>
+      <a href="{{ H }}#faq">FAQ</a>
       <div class="drawer-cta">
         <a class="btn btn-ghost" href="{{ LOGIN }}" data-login>Log in</a>
         <a class="btn btn-solid" href="{{ REGISTER }}">Get started</a>
@@ -476,6 +480,9 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
 <div class="scrim" id="scrim" aria-hidden="true"></div>
 
 <main id="main">
+{% if DEMO %}
+{% include 'site/_demo.html' %}
+{% else %}
 <!-- 2. Hero -->
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap">
@@ -489,33 +496,36 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
       </div>
       <a class="dial-chip" href="{{ DIAL }}"><span class="dot">{{ icon('phone') }}</span><span>Tap to dial <code>*384*88041#</code></span></a>
     </div>
-    <div class="hero-art" role="img" aria-label="A basic phone dials *384*88041#, enters a phone number and PIN, and opens the Remote Phone-Book menu. Behind it, the Remote Phonebook app on a smartphone.">
-      <div class="app-frame"><img src="/site/img/app-home-720.webp" srcset="/site/img/app-home-360.webp 360w, /site/img/app-home-720.webp 720w" sizes="250px" width="360" height="720" alt="" fetchpriority="high"></div>
-      <div class="fp" aria-hidden="true">
-        <div class="fp-top"></div>
-        <div class="fp-screen">
-          <div class="fr f1"><span class="lbl">Dialling</span><span class="typed">{% for c in '*384*88041#' %}<span style="animation-delay:{{ '%.2f'|format(0.25 + loop.index0 * 0.14) }}s">{{ c }}</span>{% endfor %}</span><span class="caret">|</span></div>
-          <div class="fr f2">Welcome to Remote
-Phone-Book
-Enter your phone
-number:
-0712 345 678</div>
-          <div class="fr f3">Enter your PIN:
+    <div class="hero-art-col">
+      <div class="hero-art" role="img" aria-label="A basic phone dials *384*88041#, enters a phone number and PIN, and opens the Remote Phone-Book menu. Behind it, the Remote Phonebook app on a smartphone.">
+        <div class="app-frame"><img src="/site/img/app-home-720.webp" srcset="/site/img/app-home-360.webp 360w, /site/img/app-home-720.webp 720w" sizes="250px" width="360" height="720" alt="" fetchpriority="high"></div>
+        <div class="fp" aria-hidden="true">
+          <div class="fp-top"></div>
+          <div class="fp-screen">
+            <div class="fr f1"><span class="lbl">Dialling</span><span class="typed">{% for c in '*384*88041#' %}<span style="animation-delay:{{ '%.2f'|format(0.25 + loop.index0 * 0.14) }}s">{{ c }}</span>{% endfor %}</span><span class="caret">|</span></div>
+            <div class="fr f2">Welcome to Remote
+  Phone-Book
+  Enter your phone
+  number:
+  0712 345 678</div>
+            <div class="fr f3">Enter your PIN:
 
-&#9679; &#9679; &#9679; &#9679;</div>
-          <div class="fr f4">Remote Phone-Book
-1. My contacts
-2. Emergency numbers
-3. My organisations
-4. Add contact
-5. Search contact
-6. Delete contact
-7. SMS me my contacts</div>
+  &#9679; &#9679; &#9679; &#9679;</div>
+            <div class="fr f4">Remote Phone-Book
+  1. My contacts
+  2. Emergency numbers
+  3. My organisations
+  4. Add contact
+  5. Search contact
+  6. Delete contact
+  7. SMS me my contacts</div>
+          </div>
+          <div class="fp-ctrl"><i></i><i></i></div>
+          <div class="fp-keys">{% for k in ['1','2','3','4','5','6','7','8','9','*','0','#'] %}<span>{{ k }}</span>{% endfor %}</div>
         </div>
-        <div class="fp-ctrl"><i></i><i></i></div>
-        <div class="fp-keys">{% for k in ['1','2','3','4','5','6','7','8','9','*','0','#'] %}<span>{{ k }}</span>{% endfor %}</div>
+        <div class="badge">{{ icon('wifi-off') }} No internet needed</div>
       </div>
-      <div class="badge">{{ icon('wifi-off') }} No internet needed</div>
+      <a class="btn btn-ghost hero-demo" href="/demo">{{ icon('phone') }} Try the live demo {{ icon('arrow') }}</a>
     </div>
   </div>
 </section>
@@ -1024,6 +1034,7 @@ number:
     <p style="margin:0">Running a school, SACCO or company? <a href="{{ PLATFORM }}">Set up your organisation</a></p>
   </div>
 </section>
+{% endif %}
 </main>
 
 <footer>
@@ -1040,12 +1051,12 @@ number:
       <div>
         <h3>Explore</h3>
         <ul>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#solutions">Solutions</a></li>
-          <li><a href="#how">How it works</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#security">Security</a></li>
-          <li><a href="#faq">FAQ</a></li>
+          <li><a href="{{ H }}#services">Services</a></li>
+          <li><a href="{{ H }}#solutions">Solutions</a></li>
+          <li><a href="{{ H }}#how">How it works</a></li>
+          <li><a href="{{ H }}#pricing">Pricing</a></li>
+          <li><a href="{{ H }}#security">Security</a></li>
+          <li><a href="{{ H }}#faq">FAQ</a></li>
         </ul>
       </div>
       <div>

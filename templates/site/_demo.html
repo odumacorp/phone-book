@@ -1,0 +1,261 @@
+{#- /demo: the interactive USSD demo (route: pb/website.py demo()). Rendered inside index.html's layout
+    (page == 'demo'), so it shares the header, footer and styles. Everything runs in the browser; nothing is sent. -#}
+<style>
+.dm{padding:40px 0 72px;background:linear-gradient(160deg,var(--mist) 0%,#F5F2EC 55%,var(--warm-tint) 100%)}
+.dm .wrap{display:grid;grid-template-columns:340px minmax(0,540px);grid-template-areas:"phone title" "phone note" "phone cta";justify-content:center;column-gap:72px;align-items:start}
+.dm-title{grid-area:title;padding-top:20px}
+.dm-title h1{font-size:clamp(2.1rem,2.2vw + 1rem,3rem);margin-bottom:10px}
+.dm-title p{margin:0 0 22px;color:#3D475A}
+.dm-phone{grid-area:phone;display:flex;flex-direction:column;align-items:center;position:sticky;top:92px}
+.dm-note-wrap{grid-area:note}
+.dm-cta{grid-area:cta;margin-top:16px}
+.dm-pill{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 14px;border-radius:999px;background:var(--warm-tint);color:#6B3A00;font-size:14px;font-weight:700;margin-bottom:14px;border:1px solid #F3CF9C}
+.dm-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--warm)}
+.sim{width:100%;max-width:300px;border-radius:36px 36px 46px 46px;background:linear-gradient(170deg,#2A3A5C,#0F1B33);padding:22px 18px 22px;box-shadow:0 30px 60px rgba(15,27,51,.28)}
+.sim-top{width:42px;height:5px;border-radius:5px;background:#3D4E72;margin:0 auto 14px}
+.sim-screen{border-radius:12px;background:#DDE8D5;color:#1C2A17;box-shadow:inset 0 0 0 2px #B9C8AF;padding:12px 12px 10px;font-weight:600;font-size:13px;line-height:1.42;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;height:268px;display:flex;flex-direction:column}
+.sim-out{flex:1;overflow-y:auto;white-space:pre-wrap;word-break:break-word;margin:0;font:inherit;outline:none}
+.sim-out:focus-visible{outline:2px solid #3C6E3A;outline-offset:2px}
+.sim-in{display:none;align-items:center;gap:6px;border-top:1.5px dashed #9FB394;padding-top:7px;margin-top:6px}
+.js .sim-in{display:flex}
+.sim-in label{flex:none;font-size:12px;opacity:.75}
+.sim-in input{flex:1;min-width:0;min-height:30px;border:0;border-radius:6px;background:#EEF5E9;color:#1C2A17;font-weight:600;font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:2px 8px;letter-spacing:.04em}
+.sim-in input:focus-visible{outline:2px solid #3C6E3A;outline-offset:1px}
+.sim-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.sim-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.sim button{min-height:44px;border:0;border-radius:14px;cursor:pointer;font-weight:700;font-size:17px;line-height:1;transition:transform .1s}
+.sim-keys button{background:#2F4266;color:#E4EAF6}
+.sim-keys button:hover{background:#3A507A}
+.sim button:active{transform:scale(.96)}
+.sim .k-send{background:#2F7D4E;color:#fff;font-size:15px}
+.sim .k-send:hover{background:#286B43}
+.sim .k-del{background:#A83A33;color:#fff;font-size:15px}
+.sim .k-del:hover{background:#923129}
+.sim button:focus-visible{outline:3px solid #8FB8FF;outline-offset:2px}
+html:not(.js) .sim-ctrl,html:not(.js) .sim-keys{opacity:.55;pointer-events:none}
+.sim-help{max-width:300px;text-align:center;font-size:14.5px;color:var(--muted);margin:16px 0 0}
+.dm-note{padding:18px 20px 20px;border-radius:16px;background:#FFFBF5;border:1px solid #F3CF9C;box-shadow:var(--shadow)}
+.dm-note-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.dm-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9A4A06}
+.dm-kicker .i{width:15px;height:15px}
+.dm-lang-btn{flex:none;min-height:32px;padding:0 12px;border:1px solid #E7B877;border-radius:999px;background:#FFFFFE;color:#6B3A00;font-weight:700;font-size:13px;line-height:1;cursor:pointer}
+.dm-lang-btn::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warm);margin-right:7px;vertical-align:middle}
+.dm-lang-btn:hover{background:#FFF3E2;border-color:#B45309}
+.dm-lang-btn:focus-visible{outline:3px solid #8FB8FF;outline-offset:2px}
+html:not(.js) .dm-lang-btn{display:none}
+.dm-note-h{margin:0 0 12px;font-weight:700;font-size:16.5px;line-height:1.35;color:var(--ink)}
+.dm-steps{list-style:none;counter-reset:s;margin:0 0 16px;padding:0;display:grid;gap:9px;font-size:15px;line-height:1.45;color:#3D475A}
+.dm-steps li{counter-increment:s;position:relative;padding-left:34px}
+.dm-steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--warm-tint);border:1px solid #F3CF9C;color:#9A4A06;font-weight:700;font-size:13px;line-height:22px;text-align:center}
+.dm-steps b{color:var(--ink)}
+.dm-dim{color:var(--muted)}
+.dm-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.dm-cta h2{font-size:1.08rem;margin:0 0 2px;letter-spacing:-.01em}
+.dm-cta p{margin:0;font-size:14.5px;line-height:1.45}
+.dm-cta>div:first-child{flex:1 1 240px}
+.dm-cta .row{display:flex;gap:8px}
+.dm-cta .org{flex-basis:100%;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+@media (max-width:860px){
+  .dm{padding:22px 0 56px}
+  .dm .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "phone" "note" "cta"}
+  .dm-title{text-align:center;padding-top:0}
+  .dm-title h1{margin-bottom:14px}
+  .dm-title p{display:none}
+  .dm-phone{position:static;margin-bottom:26px}
+  .sim-screen{height:196px}
+  .dm-pill{margin-bottom:12px}
+  .dm-cta .row{flex:1 1 100%}
+  .dm-cta .row .btn{flex:1}
+}
+</style>
+<section class="dm" aria-labelledby="dm-title">
+  <div class="wrap">
+    <div class="dm-title">
+      <span class="eyebrow">{{ icon('mobile') }} Live demo</span>
+      <h1 id="dm-title">Try Remote Phonebook</h1>
+      <p>This is the same menu you get when you dial <b>*384*88041#</b> on any phone. Tap the keys or type, then press Send.</p>
+    </div>
+
+    <div class="dm-phone" id="try">
+      <span class="dm-pill"><span class="dot" aria-hidden="true"></span>Live demo: tap the keys</span>
+      <div class="sim" id="sim">
+        <div class="sim-top"></div>
+        <div class="sim-screen">
+          <pre class="sim-out" id="sim-out" tabindex="0" aria-live="polite" aria-label="Phone screen">Remote Phone-Book
+1. My contacts
+2. Emergency numbers
+3. My organisations
+4. Add contact
+5. Search contact
+6. Delete contact
+7. SMS me my contacts
+000. Log out</pre>
+          <form class="sim-in" id="sim-form" autocomplete="off">
+            <label for="sim-input">Reply</label>
+            <input id="sim-input" name="reply" inputmode="tel" maxlength="20" spellcheck="false" enterkeyhint="send">
+          </form>
+        </div>
+        <div class="sim-ctrl">
+          <button type="button" class="k-send" data-k="send">Send</button>
+          <button type="button" class="k-del" data-k="del" aria-label="Del: delete last character">Del</button>
+        </div>
+        <div class="sim-keys" aria-label="Keypad" role="group">
+          <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+          <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+          <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+          <button type="button" data-k="*">*</button><button type="button" data-k="0">0</button><button type="button" data-k="#">#</button>
+        </div>
+      </div>
+      <p class="sim-help">Tap the keys or type, then press Send. Nothing is sent; the contacts are made up.</p>
+    </div>
+
+    <div class="dm-note-wrap">
+      <div class="dm-note" role="note">
+        <div class="dm-note-top">
+          <span class="dm-kicker">{{ icon('phone') }} <span class="dm-lang" lang="en">Use your own contacts</span><span class="dm-lang" lang="sw" hidden>Tumia anwani zako</span></span>
+          <button type="button" class="dm-lang-btn" id="dm-lang-btn" aria-pressed="false"><span lang="sw">Kiswahili</span></button>
+        </div>
+        <div class="dm-lang" lang="en">
+          <p class="dm-note-h">Try the real service in the Africa's Talking simulator</p>
+          <ol class="dm-steps">
+            <li>Log in with the demo number <b>+254711000000</b> <span class="dm-dim">(your own number won't work there)</span>.</li>
+            <li>Tap <b>Launch</b>, open <b>USSD</b> and dial <b>*384*88041#</b>.</li>
+            <li>Enter <b>your real phone number and PIN</b> when the menu asks.</li>
+          </ol>
+          <a class="btn btn-solid btn-sm" href="https://developers.africastalking.com/simulator" target="_blank" rel="noopener">Open the simulator {{ icon('arrow') }}<span class="sr"> (opens the Africa's Talking simulator in a new tab)</span></a>
+        </div>
+        <div class="dm-lang" lang="sw" hidden>
+          <p class="dm-note-h">Jaribu huduma halisi kwenye simulator ya Africa's Talking</p>
+          <ol class="dm-steps">
+            <li>Ingia kwa namba ya majaribio <b>+254711000000</b> <span class="dm-dim">(namba yako mwenyewe haitafanya kazi hapo)</span>.</li>
+            <li>Bonyeza <b>Launch</b>, fungua <b>USSD</b> kisha piga <b>*384*88041#</b>.</li>
+            <li>Weka <b>namba yako halisi ya simu na PIN</b> menyu ikiuliza.</li>
+          </ol>
+          <a class="btn btn-solid btn-sm" href="https://developers.africastalking.com/simulator" target="_blank" rel="noopener">Fungua simulator {{ icon('arrow') }}<span class="sr"> (inafungua simulator ya Africa's Talking kwenye ukurasa mpya)</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="dm-cta">
+      <div>
+        <h2>Ready to use it for real?</h2>
+        <p>Free to start. Sign up with your phone number, then dial the code from any phone.</p>
+      </div>
+      <div class="row">
+        <a class="btn btn-solid btn-sm" href="{{ REGISTER }}">Get started {{ icon('arrow') }}</a>
+        <a class="btn btn-ghost btn-sm" href="{{ LOGIN }}" data-login>Log in</a>
+      </div>
+      <p class="org">Prefer your phone? <a href="{{ DIAL }}">Dial *384*88041#</a> · Running an organisation? <a href="{{ PLATFORM }}">Set it up</a></p>
+    </div>
+  </div>
+</section>
+<script>
+{% raw %}(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  /* ── USSD simulator: scripted entirely in the browser. Nothing is sent anywhere. ── */
+  var out = $('#sim-out'), form = $('#sim-form'), input = $('#sim-input');
+  var FOOT = '\n0.Back 00.Home 000.Logout';
+  var START = { name: 'Mama', num: '0700 000 101' };
+  var contacts, stack, state, draft;
+  var EMERG = '999 Police, fire, ambulance\n112 Emergency (any mobile)\n911 Emergency (any mobile)\n1199 Kenya Red Cross\n1195 Gender violence helpline\n116 Childline Kenya';
+  function reset() {
+    contacts = [START, { name: 'Office', num: '0700 000 102' }, { name: 'Boda guy', num: '0700 000 103' }, { name: 'Shosho', num: '0700 000 104' }];
+    stack = []; draft = {};
+  }
+  function list(arr) { return arr.length ? arr.map(function (c, i) { return (i + 1) + '. ' + c.name + ' ' + c.num; }).join('\n') : '(no contacts)'; }
+  var MENU = 'Remote Phone-Book\n1. My contacts\n2. Emergency numbers\n3. My organisations\n4. Add contact\n5. Search contact\n6. Delete contact\n7. SMS me my contacts\n000. Log out';
+  var screens = {
+    phone: function () { return 'Welcome to Remote Phone-Book\nEnter your phone number:'; },
+    pin: function () { return 'Demo: any number works.\nYou entered ' + draft.phone + '\n\nEnter your PIN:'; },
+    pinErr: function () { return 'PIN must be 4 digits.\n\nEnter your PIN:'; },
+    menu: function () { return MENU; },
+    contacts: function () { return 'My contacts\n' + list(contacts) + FOOT; },
+    emerg: function () { return 'Emergency numbers\n' + EMERG + FOOT; },
+    orgs: function () { return 'My organisations\n1. Demo Academy (school)' + FOOT; },
+    school: function () { return 'Demo Academy\n1. Notices (1)\n2. Contacts\n3. Emergency contacts' + FOOT; },
+    notices: function () { return 'Notices\nClosing day is Friday. Pick-up at 12:30pm. Fees for next term are due before opening day.' + FOOT; },
+    schoolContacts: function () { return 'Demo Academy contacts\n1. Head teacher 0700 000 201\n2. Bursar 0700 000 202\n3. Class teacher 0700 000 203' + FOOT; },
+    schoolEmerg: function () { return 'Demo Academy emergency\n1. School nurse 0700 000 211\n2. Gate 0700 000 212\n999 Police, fire, ambulance' + FOOT; },
+    addName: function () { return 'Add contact\nEnter the name:' + FOOT; },
+    addNum: function () { return 'Add contact\nName: ' + draft.name + '\nEnter the number:' + FOOT; },
+    added: function () { return 'Saved ' + draft.name + ' ' + draft.num + '.\n(Demo: kept in this page only.)' + FOOT; },
+    search: function () { return 'Search contact\nEnter a name:' + FOOT; },
+    found: function () {
+      var q = draft.q.toLowerCase(), r = contacts.filter(function (c) { return c.name.toLowerCase().indexOf(q) > -1; });
+      return 'Results for "' + draft.q + '"\n' + (r.length ? list(r) : 'No match.') + FOOT;
+    },
+    del: function () { return 'Delete contact\n' + list(contacts) + '\nReply with a number.' + FOOT; },
+    deleted: function () { return 'Deleted ' + draft.gone + '.\n(Demo only.)' + FOOT; },
+    sms: function () { return 'Done.\nIn the real service your contacts arrive by SMS.' + FOOT; },
+    bad: function () { return 'Invalid choice.\nPlease try again.' + FOOT; },
+    bye: function () { return 'Thank you for using Remote Phone-Book.\n\nDemo ended. Press Send to start again.'; }
+  };
+  function show(name, push) {
+    if (push && state) stack.push(state);
+    state = name;
+    out.textContent = screens[name]();
+    out.scrollTop = 0;
+    input.value = '';
+  }
+  function home() { stack = []; state = null; show('menu'); }
+  function start() { reset(); state = null; show('phone'); }
+  function nav(v) {   /* shared footer keys on inner screens */
+    if (v === '000') { show('bye'); return true; }
+    if (v === '00') { home(); return true; }
+    if (v === '0') { state = stack.pop() || 'menu'; if (state === 'bad') state = stack.pop() || 'menu'; out.textContent = screens[state](); input.value = ''; return true; }
+    return false;
+  }
+  var MAIN = { '1': 'contacts', '2': 'emerg', '3': 'orgs', '4': 'addName', '5': 'search', '6': 'del', '7': 'sms' };
+  function send() {
+    var v = input.value.trim();
+    switch (state) {
+      case 'phone': if (!v) return; draft.phone = v; show('pin'); return;
+      case 'pin': case 'pinErr':
+        if (/^\d{4}$/.test(v)) home(); else show('pinErr'); return;
+      case 'bye': start(); return;
+      case 'menu':
+        if (v === '000') show('bye'); else if (MAIN[v]) show(MAIN[v], true); else show('bad', true); return;
+    }
+    if (nav(v)) return;
+    if (state === 'orgs') { v === '1' ? show('school', true) : show('bad', true); return; }
+    if (state === 'school') { var m = { '1': 'notices', '2': 'schoolContacts', '3': 'schoolEmerg' }[v]; show(m || 'bad', true); return; }
+    if (state === 'addName') { if (!v) return; draft.name = v.slice(0, 16); show('addNum'); return; }
+    if (state === 'addNum') {
+      if (!/^\+?\d{3,15}$/.test(v.replace(/\s/g, ''))) { out.textContent = 'Numbers only, please.\nEnter the number:' + FOOT; input.value = ''; return; }
+      draft.num = v; contacts.push({ name: draft.name, num: v }); show('added'); return;
+    }
+    if (state === 'search') { if (!v) return; draft.q = v; show('found'); return; }
+    if (state === 'del') {
+      var n = parseInt(v, 10);
+      if (n >= 1 && n <= contacts.length && String(n) === v) { draft.gone = contacts.splice(n - 1, 1)[0].name; show('deleted'); }
+      else show('bad', true);
+      return;
+    }
+    show('bad', true);
+  }
+  if (out && form) {
+    start();
+    form.addEventListener('submit', function (e) { e.preventDefault(); send(); });
+    $('#sim').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-k]'); if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k === 'send') send();
+      else if (k === 'del') input.value = input.value.slice(0, -1);
+      else if (input.value.length < 20) input.value += k;
+    });
+    /* Typing while the screen has focus goes to the reply line. */
+    out.addEventListener('keydown', function (e) {
+      if (/^[0-9*#a-zA-Z+ ]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { input.focus(); }
+      else if (e.key === 'Enter') { e.preventDefault(); send(); }
+    });
+  }
+  /* Instructions: English / Kiswahili switch */
+  var langBtn = $('#dm-lang-btn');
+  if (langBtn) langBtn.addEventListener('click', function () {
+    var sw = langBtn.getAttribute('aria-pressed') !== 'true';
+    langBtn.setAttribute('aria-pressed', String(sw));
+    document.querySelectorAll('.dm-lang').forEach(function (d) { d.hidden = (d.getAttribute('lang') === 'sw') !== sw; });
+    langBtn.innerHTML = sw ? '<span lang="en">English</span>' : '<span lang="sw">Kiswahili</span>';
+  });
+})();{% endraw %}
+</script>
