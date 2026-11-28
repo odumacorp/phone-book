@@ -1,5 +1,6 @@
 """Platform portal pages. Each view: check the permission (needs), validate the form, call the service, flash, redirect."""
 import json
+import re
 
 from flask import abort, g, redirect, render_template, request, url_for
 
@@ -479,6 +480,17 @@ def people_page():
     rows, total = accounts_admin.search(q, kind, page_no)
     return render_template("platform/people.html", page="people", rows=rows, total=total, q=q, kind=kind,
                            kinds=accounts_admin.KINDS, page_no=page_no, pages=max(1, -(-total // accounts_admin.PAGE)))
+
+
+@bp.route("/people/ref/<code>", methods=["GET"])
+@needs("platform.users.view", "platform.users.manage")
+def person_by_ref(code):
+    """From Oduma Corp's admin (App downloads → Users): an opaque code instead of the phone number in the link."""
+    from pb.app_stats import phone_from_ref
+    phone = phone_from_ref(code) if re.fullmatch(r"[0-9a-f]{16}", code or "") else None
+    if not phone:
+        abort(404)
+    return redirect(f"/platform/people/{phone.lstrip('+')}")
 
 
 @bp.route("/people/<digits>", methods=["GET"])

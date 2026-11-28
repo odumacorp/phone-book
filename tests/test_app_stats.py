@@ -113,3 +113,34 @@ def test_breakdowns_cover_only_the_focus_period_and_retention_uses_90_days(clien
     assert sum(d["views"] for d in data["web"]["daily"]) == 2           # the series covers both periods
     assert [r["source"] for r in data["web"]["sources"]] == ["new.example"]  # the breakdown only the last 30 days
     assert data["retention_days"] == 90
+
+
+def test_lists_mask_phone_numbers_and_link_by_reference(client, register, monkeypatch, staff_client):
+    monkeypatch.setenv("STATS_API_TOKEN", TOKEN)
+    register(phone="0711000021", name="Achieng")
+    now = int(time.time())
+    with app_module.app.test_request_context():
+        phone = fetch_all("SELECT phone FROM users WHERE name = 'Achieng'")[0]["phone"]
+        execute("INSERT INTO ussd_sessions (owner, caller, network, started_at, last_active, reached_contact) "
+                "VALUES (?, '+254722000000', '63902', ?, ?, 1)", (phone, now - 100, now - 40))
+        execute("INSERT INTO login_logs (owner, caller, network, success, reason, created_at) VALUES (?, ?, '63902', 0, 'wrong_pin', ?)",
+                (phone, phone, now))
+    h = {"Authorization": f"Bearer {TOKEN}"}
+    users = client.get("/api/stats/app/list?kind=users&q=achieng", headers=h).get_json()
+    assert users["total"] == 1 and users["rows"][0]["name"] == "Achieng"
+    row = users["rows"][0]
+    assert row["phone"] == "0711 ••• 021" and "ussd" in row["channels"] and row["ussd_sessions"] == 1
+    sessions = client.get("/api/stats/app/list?kind=sessions&q=0711000021", headers=h).get_json()
+    s = sessions["rows"][0]
+    assert (s["network"], s["seconds"], s["reached_contact"], s["other_phone"]) == ("Safaricom", 60, True, True)
+    logins = client.get("/api/stats/app/list?kind=logins", headers=h).get_json()
+    assert logins["rows"][0]["reason"] == "wrong_pin" and not logins["rows"][0]["success"]
+    for data in (users, sessions, logins):
+        assert phone not in str(data["rows"]) and phone[4:] not in str(data["rows"])  # numbers never leave in full
+    assert client.get("/api/stats/app/list?kind=users").status_code == 401
+    # the reference opens the person's page for signed-in staff only
+    assert client.get(f"/platform/people/ref/{row['ref']}").status_code in (302, 303)  # to the staff login
+    sc, _ = staff_client()
+    r = sc.get(f"/platform/people/ref/{row['ref']}")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/platform/people/" + phone.lstrip("+"))
+    assert sc.get("/platform/people/ref/0000000000000000").status_code == 404

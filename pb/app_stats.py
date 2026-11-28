@@ -278,3 +278,112 @@ def app_stats():
     response = jsonify(build(days, focus=focus))
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+# ---------------------------------------------------------------- lists (registered users, USSD activity)
+# GET /api/stats/app/list?kind=users|sessions|logins|failures&page=1&q=  (same token)
+# Phone numbers leave masked (0712 ••• 678) with a "ref": an opaque code that /platform/people/ref/<ref> turns back into
+# the person's page for signed-in staff, so the full number never appears on odumacorp.com.
+
+LIST_PAGE = 25
+LIST_KINDS = ("users", "sessions", "logins", "failures")
+
+
+def mask(phone):
+    from pb.text import local_number
+    local = local_number(phone or "") or ""
+    return f"{local[:4]} ••• {local[-3:]}" if len(local) >= 8 else ("•••" if phone else "")
+
+
+def ref(phone):
+    return hmac.new((SECRET_KEY or "pb").encode(), f"ref|{phone}".encode(), hashlib.sha256).hexdigest()[:16]
+
+
+def phone_from_ref(code):
+    for r in fetch_all("SELECT phone FROM users"):
+        if hmac.compare_digest(ref(r["phone"]), str(code)):
+            return r["phone"]
+    return None
+
+
+def _matches(q, *phones, text=""):
+    if not q:
+        return True
+    digits = "".join(ch for ch in q if ch.isdigit())
+    from pb.text import local_number
+    return (q.lower() in (text or "").lower()) or bool(digits) and any(
+        digits in (p or "") or digits in (local_number(p or "") or "") for p in phones)
+
+
+def build_list(kind, page=1, q=""):
+    from pb.ussd.session import NETWORKS
+    test = {r["phone"] for r in fetch_all("SELECT phone FROM users WHERE is_test = 1")}
+    q = " ".join(str(q or "").split())[:40]
+    rows = []
+    if kind == "users":
+        last = {}
+
+        def seen(owner, t, channel):
+            if owner and t and (owner not in last or t > last[owner][0]):
+                last[owner] = (t, channel)
+        for r in fetch_all("SELECT owner, MAX(created_at) AS t FROM lookups GROUP BY owner"):
+            seen(r["owner"], r["t"], "contacts")
+        for r in fetch_all("SELECT owner, MAX(started_at) AS t FROM ussd_sessions GROUP BY owner"):
+            seen(r["owner"], r["t"], "ussd")
+        for r in fetch_all("SELECT owner, MAX(last_seen) AS t FROM app_sessions GROUP BY owner"):
+            seen(r["owner"], r["t"], "app")
+        channels = {}
+        for r in fetch_all("SELECT DISTINCT owner, channel FROM lookups"):
+            channels.setdefault(r["owner"], set()).add(r["channel"])
+        for r in fetch_all("SELECT DISTINCT owner FROM ussd_sessions"):
+            channels.setdefault(r["owner"], set()).add("ussd")
+        sessions = {r["owner"]: r["n"] for r in fetch_all("SELECT owner, COUNT(*) AS n FROM ussd_sessions GROUP BY owner")}
+        from pb.tenancy import tenants as tenancy
+        in_orgs = tenancy.phones_in_organisations()
+        for u in fetch_all("SELECT phone, name, created_at, signup_channel, disabled FROM users "
+                           "ORDER BY COALESCE(created_at, 0) DESC, phone"):
+            if u["phone"] in test or not _matches(q, u["phone"], text=u["name"]):
+                continue
+            rows.append({"name": u["name"] or "", "phone": mask(u["phone"]), "ref": ref(u["phone"]),
+                         "created_at": u["created_at"], "signup_channel": u["signup_channel"] or "",
+                         "last_active": (last.get(u["phone"]) or (None,))[0],
+                         "channels": sorted(channels.get(u["phone"], ())), "ussd_sessions": sessions.get(u["phone"], 0),
+                         "in_organisation": u["phone"] in in_orgs, "disabled": bool(u["disabled"])})
+    elif kind == "sessions":
+        for r in fetch_all("SELECT owner, caller, network, started_at, last_active, ended_at, end_reason, reached_contact "
+                           "FROM ussd_sessions ORDER BY started_at DESC LIMIT 5000"):
+            if r["owner"] in test or not _matches(q, r["owner"], r["caller"]):
+                continue
+            rows.append({"started_at": r["started_at"], "phone": mask(r["owner"]), "ref": ref(r["owner"]),
+                         "other_phone": bool(r["caller"] and r["caller"] != r["owner"]),
+                         "network": NETWORKS.get(r["network"] or "", r["network"] or ""),
+                         "seconds": max(0, (r["ended_at"] or r["last_active"]) - r["started_at"]),
+                         "reached_contact": bool(r["reached_contact"]), "end_reason": r["end_reason"] or ("open" if not r["ended_at"] else "")})
+    elif kind == "logins":
+        for r in fetch_all("SELECT owner, caller, network, success, reason, created_at FROM login_logs "
+                           "ORDER BY created_at DESC LIMIT 5000"):
+            if r["owner"] in test or not _matches(q, r["owner"], r["caller"]):
+                continue
+            rows.append({"created_at": r["created_at"], "phone": mask(r["owner"]), "ref": ref(r["owner"]),
+                         "other_phone": bool(r["caller"] and r["caller"] != r["owner"]),
+                         "network": NETWORKS.get(r["network"] or "", r["network"] or ""), "success": bool(r["success"]),
+                         "reason": r["reason"] or ""})
+    elif kind == "failures":
+        for r in fetch_all("SELECT caller, kind, created_at FROM ussd_failures ORDER BY created_at DESC LIMIT 5000"):
+            if r["caller"] in test or not _matches(q, r["caller"]):
+                continue
+            rows.append({"created_at": r["created_at"], "phone": mask(r["caller"]), "kind": r["kind"]})
+    page = max(1, int(page or 1))
+    return {"kind": kind, "q": q, "page": page, "per_page": LIST_PAGE, "total": len(rows),
+            "rows": rows[(page - 1) * LIST_PAGE: page * LIST_PAGE]}
+
+
+@app.route("/api/stats/app/list", methods=["GET"])
+def app_stats_list():
+    if not _authorised():
+        return jsonify({"error": "unauthorised"}), 401
+    kind = request.args.get("kind") if request.args.get("kind") in LIST_KINDS else "users"
+    page = request.args.get("page", "1")
+    response = jsonify(build_list(kind, int(page) if page.isdigit() else 1, request.args.get("q", "")))
+    response.headers["Cache-Control"] = "no-store"
+    return response
