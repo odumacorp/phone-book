@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>{% block title %}Platform{% endblock %} · Remote Phonebook</title>
-<link rel="icon" href="/favicon.png">
+<link rel="icon" href="/favicon.png?v=2">
 {% include "platform/_style.html" %}
 </head>
 <body>
 <div class="layout">
   <aside class="side" id="side">
     <div class="topbar">
-      <div class="brand"><img src="/favicon.png" alt="">Remote Phonebook</div>
+      <div class="brand"><img src="/favicon.png?v=2" alt="">Remote Phonebook</div>
       {% if org is defined and org %}<div class="topbar-org">{% if org_logo %}<img src="{{ org_logo }}" alt="" class="org-logo">{% endif %}<span>{{ org.name }}</span></div>{% endif %}
       <button type="button" class="menu-btn secondary small" aria-controls="side-menu" aria-expanded="false"
         onclick="const s=document.getElementById('side'),o=s.classList.toggle('menu-open');this.setAttribute('aria-expanded',o);this.querySelector('span').textContent=o?'✕':'☰'"><span aria-hidden="true">☰</span> Menu</button>

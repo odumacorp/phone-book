@@ -374,7 +374,7 @@ function Main() {
             accessibilityLabel={isWeb ? 'Remote Phonebook website' : undefined}
             style={styles.brand}
           >
-            <Image source={require('./assets/logo.png')} style={styles.logo} accessibilityLabel="Oduma Corp" />
+            <Image source={require('./assets/logo.png')} style={styles.logo} accessibilityLabel="Remote Phonebook logo" />
             {(narrow && token) || (narrow && showBack) ? null : <Text style={styles.title}>Remote Phonebook</Text>}
           </Pressable>
         </View>
@@ -3344,7 +3344,7 @@ const auth = StyleSheet.create({
   scroll: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 28 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', maxWidth: 1120, alignSelf: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
-  logo: { width: 36, height: 36, borderRadius: 18 },
+  logo: { width: 36, height: 36 },
   brandName: { fontSize: 17, fontWeight: '700', color: '#fff', letterSpacing: -0.3 },
   brandSub: { fontSize: 12, color: '#DCE7FF' },
   topLink: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', backgroundColor: 'rgba(255,255,255,0.08)' },

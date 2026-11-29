@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>Log in · Remote Phonebook</title>
-<link rel="icon" href="/favicon.png">
+<link rel="icon" href="/favicon.png?v=2">
 <link rel="preload" href="/site/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 {% include "platform/_style.html" %}
 <style>
@@ -14,7 +14,7 @@ body.auth{margin:0;min-height:100vh;font-family:"DM Sans",system-ui,-apple-syste
 .auth *{font-family:inherit}
 .a-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:1120px;margin:0 auto;padding:14px 20px}
 .a-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:44px}
-.a-brand img{width:36px;height:36px;border-radius:50%}
+.a-brand img{width:36px;height:36px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
 .a-brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1.15}
 .a-brand small{display:block;font-size:12px;color:#DCE7FF}
 .a-link{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.45);
@@ -51,7 +51,7 @@ body.auth{margin:0;min-height:100vh;font-family:"DM Sans",system-ui,-apple-syste
 </head>
 <body class="auth">
 <header class="a-top">
-  <a class="a-brand" href="/" aria-label="Remote Phonebook website"><img src="/favicon.png" alt=""><span><b>Remote Phonebook</b><small>by Oduma Corp</small></span></a>
+  <a class="a-brand" href="/" aria-label="Remote Phonebook website"><img src="/favicon.png?v=2" alt=""><span><b>Remote Phonebook</b><small>by Oduma Corp</small></span></a>
   <a class="a-link" href="/">‹ Website</a>
 </header>
 <main class="a-main">
