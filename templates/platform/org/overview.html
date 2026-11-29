@@ -36,7 +36,7 @@
       <pre>{{ org.name[:22] }}
 {% for label in preview %}{{ loop.index }}. {{ label }}
 {% endfor %}0.Back 00.Home</pre>
-      <div class="cap">{% if dial %}What members see when they dial <b>{{ dial }}</b>, or choose "My organisations" on {{ main_code }}{% else %}What members see under "My organisations" on {{ main_code }}{% endif %}</div>
+      <div class="cap">{% if dial and dial != main_code %}What members see when they dial <b>{{ dial }}</b>, or choose "My organisations" on {{ main_code }}{% else %}What members see under "My organisations" on {{ main_code }}{% endif %}</div>
     </div>
   </div>
 </div>

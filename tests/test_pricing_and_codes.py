@@ -92,7 +92,7 @@ def test_shared_code_org_codes(ctx):
     b = tenancy.create_tenant(ROOT, "B", "company", "enterprise_starter")
     main = next(c for c in ussd_codes.codes() if c["is_main"])
     ussd_codes.assign(ROOT, a, main["id"], "2045")
-    assert ussd_codes.dial_string(ussd_codes.allocations(a)[0]) == "*384*88041*2045#"
+    assert ussd_codes.dial_string(ussd_codes.allocations(a)[0]) == "*384*88041#"
     with pytest.raises(ValueError):
         ussd_codes.assign(ROOT, b, main["id"], "2045")  # taken
     ussd_codes.assign(ROOT, b, main["id"])  # automatic org code

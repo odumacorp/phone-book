@@ -118,7 +118,8 @@ Platform staff can open any workspace from the organisation's page (*Open worksp
   with old and new values and shown in each item's history. The seeded figures are placeholders.
 - **USSD codes:** add each code after buying it (shared, dedicated extension, dedicated shortcode), then assign it from
   the organisation's page. The main code (`*384*88041#` for testing) can be changed; the app and website read it from the
-  server (`/api/config`). Shared-code organisations get an org code (`*384*88041*2045#`).
+  server (`/api/config`). Shared-code members dial the main code and choose
+  **My organisations**. Each organisation also gets an org code, used to join it (it isn't dialled).
 - **Organisations:** created from an edition preset (Schools, Insurance, Law firms, SACCOs, Companies; Churches, Chamas,
   Hospitals, Estates and County offices are inactive until turned on in Settings) and a plan. On plans without edition
   modules (Starter), those modules are added switched off as add-ons. Each has settings such as

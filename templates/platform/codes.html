@@ -6,7 +6,7 @@
 <div class="card">
   <h2>Your codes</h2>
   <p class="muted">The <b>main</b> code carries the personal phone book and every shared-code organisation
-    (members dial <code>main code + *org code#</code>). Extensions and dedicated shortcodes belong to one organisation.</p>
+    (members dial the code and choose <b>My organisations</b>). Extensions and dedicated shortcodes belong to one organisation.</p>
   <table>
     <tr><th>Code</th><th>Type</th><th>Provider</th><th>Status</th><th class="num">Organisations</th><th>Note</th><th></th></tr>
     {% for c in codes %}
@@ -27,7 +27,7 @@
   <h2>Add a bought code</h2>
   <form method="post" action="/platform/ussd-codes"><input type="hidden" name="csrf" value="{{ csrf }}">
     <div class="grid2">
-      <label class="field">Code as dialled<input name="code" placeholder="*384*88041*5#" required></label>
+      <label class="field">Code as dialled<input name="code" placeholder="*384*2#" required></label>
       <label class="field">Type<select name="code_type">{% for k, v in code_types.items() %}<option value="{{ k }}">{{ v }} (customer pays {{ kes(fees[k].setup_fee) }} + {{ kes(fees[k].monthly_fee) }}/month)</option>{% endfor %}</select></label>
       <label class="field">Provider<input name="provider" placeholder="Africa's Talking"></label>
       <label class="field">Our monthly cost (KES, optional)<input name="monthly_cost" inputmode="decimal"></label>

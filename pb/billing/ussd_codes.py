@@ -3,7 +3,8 @@
 - The Super Admin adds a code after buying it (shared channel, dedicated extension, or dedicated shortcode).
 - One code is the *main* code: today's personal phone book and every shared-code organisation live under it.
   It starts as *384*88041# (the test channel) and can be changed from the inventory.
-- Shared codes host many organisations, each with its own org code (*384*88041*<org code>#).
+- Shared codes host many organisations, which members reach by dialling the code and choosing
+  "My organisations". Each has its own org code, used to join it (dialling it as part of the code isn't supported).
   Extensions and dedicated shortcodes belong to one organisation at a time.
 - Assigning copies the current setup/monthly fee for that code type onto the allocation (the invoice line in Phase 3).
   Assigning a new code ends the organisation's previous allocation (proration comes with billing).
@@ -61,7 +62,7 @@ def main_code():
 def add_code(actor, raw_code, code_type, provider="", note="", monthly_cost=None):
     code_text = normalise_code(raw_code)
     if not code_text:
-        raise ValueError("Enter the code as dialled, e.g. *384*88041# or *384*88041*5#.")
+        raise ValueError("Enter the code as dialled, e.g. *384*88041# or *384*2#.")
     if code_type not in CODE_TYPES:
         raise ValueError("Choose the code type.")
     if fetch_one("SELECT 1 AS x FROM ussd_codes WHERE code = ?", (code_text,)):
@@ -115,9 +116,8 @@ def allocations(tenant_id=None, active_only=True):
 
 
 def dial_string(allocation):
-    """What members dial: *384*88041*2045# for a shared code, the code itself otherwise."""
-    if allocation["code_type"] == "shared" and allocation["org_code"]:
-        return allocation["code"][:-1] + "*" + allocation["org_code"] + "#"
+    """What members dial: the code itself. On a shared code they then choose "My organisations"; the org code isn't
+    dialled, because the USSD menu doesn't route by it yet."""
     return allocation["code"]
 
 

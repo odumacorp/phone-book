@@ -361,6 +361,10 @@ html:not(.js) .tabpanel+.tabpanel{margin-top:48px}
 .plan li .i{width:18px;height:18px;color:var(--ok);margin-top:3px}
 .plan .btn{margin-top:auto}
 .plan.hl{border:2px solid var(--blue);background:linear-gradient(180deg,var(--tint),var(--card) 45%);box-shadow:0 14px 34px rgba(31,111,235,.16)}
+.plan p.code-eg{margin:auto 0 16px;background:var(--mist);border-radius:12px;padding:12px 10px;text-align:center}
+.code-eg span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.4}
+.code-eg code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:700;color:var(--deep);white-space:nowrap}
+.plan .code-eg + .btn{margin-top:0}
 .price-note{margin:22px 0 0;text-align:center;font-size:15.5px}
 .addons{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 .addons b{color:var(--ink);margin-right:6px}
@@ -616,7 +620,7 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
         <div class="split wide-media">
           <div class="mini-cards">
             <div class="card lift"><div class="ico">{{ icon('network') }}</div><h3>Onboard organisations</h3><p>Bring schools, SACCOs, companies, law firms and insurers onto Remote Phonebook.</p></div>
-            <div class="card lift"><div class="ico">{{ icon('phone') }}</div><h3>USSD from day one</h3><p>Every plan includes the shared code with the organisation's own code: *384*88041*&lt;org code&gt;#.</p></div>
+            <div class="card lift"><div class="ico">{{ icon('phone') }}</div><h3>USSD from day one</h3><p>Every plan includes the shared code: members dial *384*88041# and choose 3. My organisations.</p></div>
             <div class="card lift"><div class="ico">{{ icon('eye') }}</div><h3>Show it working</h3><p>The phone preview shows exactly what members will see on USSD.</p></div>
             <div class="card lift"><div class="ico warm">{{ icon('mail') }}</div><h3>Talk to us</h3><p><a href="mailto:odumacorp@gmail.com?subject=Reselling%20Remote%20Phonebook">odumacorp@gmail.com</a> or <a href="tel:+254182759166">0182 759 166</a>.</p></div>
           </div>
@@ -968,32 +972,36 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
         <h3 class="panel-title">Organisations</h3>
         <div class="plans">
           <div class="card plan"><div class="name">Starter</div><div class="price">KES 2,500<small> /month</small></div><div class="per">includes 50 members</div>
-            <ul><li>{{ icon('check') }}Then KES 30 per extra member</li><li>{{ icon('check') }}Shared USSD code included</li></ul>
+            <ul><li>{{ icon('check') }}Then KES 30 per extra member</li><li>{{ icon('check') }}Shared USSD code included, setup free</li></ul>
             <a class="btn btn-ghost" href="{{ PLATFORM }}">Set up</a></div>
           <div class="card plan hl"><div class="name">Standard</div><div class="price">KES 7,500<small> /month</small></div><div class="per">includes 250 members</div>
-            <ul><li>{{ icon('check') }}Then KES 25 per extra member</li><li>{{ icon('check') }}Shared USSD code included</li></ul>
+            <ul><li>{{ icon('check') }}Then KES 25 per extra member</li><li>{{ icon('check') }}Shared USSD code included, setup free</li></ul>
             <a class="btn btn-solid" href="{{ PLATFORM }}">Set up</a></div>
           <div class="card plan"><div class="name">Pro</div><div class="price">KES 20,000<small> /month</small></div><div class="per">includes 1,000 members</div>
-            <ul><li>{{ icon('check') }}Then KES 20 per extra member</li><li>{{ icon('check') }}Shared USSD code included</li></ul>
+            <ul><li>{{ icon('check') }}Then KES 20 per extra member</li><li>{{ icon('check') }}Shared USSD code included, setup free</li></ul>
             <a class="btn btn-ghost" href="{{ PLATFORM }}">Set up</a></div>
           <div class="card plan"><div class="name">Custom / Enterprise</div><div class="price">Quoted</div><div class="per">for larger organisations</div>
             <ul><li>{{ icon('check') }}Volume tiers and annual discounts</li></ul>
             <a class="btn btn-ghost" href="mailto:odumacorp@gmail.com?subject=Custom%20pricing%20for%20Remote%20Phonebook">Talk to us</a></div>
         </div>
+        <p class="price-note"><b>USSD setup fees:</b> shared code: free. Your own code is optional: a dedicated extension is KES 5,000 setup, then KES 3,000 a month; a dedicated shortcode is KES 25,000 setup, then KES 15,000 a month, plus carrier charges.</p>
         <p class="price-note">Volume tiers and annual discounts are available.</p>
       </div>
 
       <div class="tabpanel" role="tabpanel" id="p-pu" aria-labelledby="t-pu" tabindex="0">
         <h3 class="panel-title">USSD access</h3>
         <div class="plans">
-          <div class="card plan hl"><div class="name">Shared code</div><div class="price">Included</div><div class="per">in every organisation plan</div>
-            <ul><li>{{ icon('check') }}Members dial *384*88041*&lt;org code&gt;#</li></ul>
+          <div class="card plan hl"><div class="name">Shared code</div><div class="price">Included</div><div class="per">in every organisation plan, setup free</div>
+            <ul><li>{{ icon('check') }}Members dial *384*88041# and choose 3. My organisations</li></ul>
+            <p class="code-eg"><span>Example code</span><code>*384*88041#</code></p>
             <a class="btn btn-solid" href="{{ PLATFORM }}">Set up</a></div>
           <div class="card plan"><div class="name">Dedicated extension</div><div class="price">KES 3,000<small> /month</small></div><div class="per">plus KES 5,000 setup</div>
             <ul><li>{{ icon('check') }}An extension of your own</li></ul>
+            <p class="code-eg"><span>Example code</span><code>*384*2#</code></p>
             <a class="btn btn-ghost" href="mailto:odumacorp@gmail.com?subject=Dedicated%20USSD%20extension">Talk to us</a></div>
           <div class="card plan"><div class="name">Dedicated shortcode</div><div class="price">KES 15,000<small> /month</small></div><div class="per">plus KES 25,000 setup, plus carrier charges</div>
             <ul><li>{{ icon('check') }}A shortcode of your own</li></ul>
+            <p class="code-eg"><span>Example code</span><code>*483#</code></p>
             <a class="btn btn-ghost" href="mailto:odumacorp@gmail.com?subject=Dedicated%20USSD%20shortcode">Talk to us</a></div>
         </div>
       </div>
@@ -1020,7 +1028,7 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
         ('Does it work on a borrowed phone?', 'Yes. Your phone number decides whose phone book opens, so you can dial from a friend\'s or relative\'s phone. Choose "SMS me my contacts" and they come to the phone you\'re holding. Organisations can restrict their own menus to members\' own phones.'),
         ('Who can see my contacts?', 'Only you. Personal contacts are encrypted at rest, and organisation staff never see a person\'s private contacts. Each organisation sees only its own data.'),
         ('How do organisations add members?', 'On the organisation platform, admins add members themselves or approve sign-up requests. Each member gets a role, and can be put in departments and groups.'),
-        ('What does USSD cost?', 'For organisations, the shared code is included in every plan: members dial *384*88041*<org code>#. A dedicated extension is KES 5,000 setup plus KES 3,000 a month. A dedicated shortcode is KES 25,000 setup plus KES 15,000 a month, plus carrier charges.'),
+        ('What does USSD cost?', 'For organisations, the shared code is included in every plan: members dial *384*88041# and choose 3. My organisations. A dedicated extension is KES 5,000 setup plus KES 3,000 a month. A dedicated shortcode is KES 25,000 setup plus KES 15,000 a month, plus carrier charges.'),
         ('Is there an iPhone app?', 'It\'s coming soon. It\'s in TestFlight now. Until then, iPhone users can dial *384*88041# or use the website.'),
       ] %}
       {% for q, a in faqs %}

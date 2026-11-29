@@ -317,7 +317,7 @@ def write_list(rows):
             f"### {org['name']}",
             "",
             f"{EDITION_NAMES.get(org['edition'], org['edition'])} · {org['plan']} · org code `{org['code']}` "
-            f"(members dial `*384*88041*{org['code']}#`)" + (f" · brought in by {org['reseller']}" if org["reseller"] else "")
+            f"(org code `{org['code']}`; members dial `*384*88041#` and choose My organisations)" + (f" · brought in by {org['reseller']}" if org["reseller"] else "")
             + f" · http://localhost:8000/platform/tenants/{org['tenant_id']}",
         ]
         if org.get("departments"):
