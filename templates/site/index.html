@@ -24,15 +24,15 @@
 {% if DEMO %}<meta name="description" content="Try Remote Phonebook in your browser: the same menu you get when you dial *384*88041# on any phone. Then test it with your own contacts.">{% else %}<meta name="description" content="Reach your contacts from any phone, even a basic phone with no internet: dial *384*88041#. Organisations put the right contacts, notices and reminders in every member's phone book.">{% endif %}
 <link rel="canonical" href="https://phone-book.odumacorp.com/{{ 'demo' if DEMO }}">
 <meta name="theme-color" content="#1F6FEB">
-<link rel="icon" type="image/png" sizes="256x256" href="/favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="256x256" href="/favicon.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
 <link rel="preload" href="/site/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Remote Phonebook">
 <meta property="og:title" content="Remote Phonebook: your contacts, on any phone">
 <meta property="og:description" content="Dial *384*88041# from any phone to reach your contacts, no internet needed. For individuals, families and organisations in Kenya.">
 <meta property="og:url" content="https://phone-book.odumacorp.com/{{ 'demo' if DEMO }}">
-<meta property="og:image" content="https://phone-book.odumacorp.com/site/img/og.jpg">
+<meta property="og:image" content="https://phone-book.odumacorp.com/site/img/og.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -40,7 +40,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Remote Phonebook: your contacts, on any phone">
 <meta name="twitter:description" content="Dial *384*88041# from any phone to reach your contacts, no internet needed.">
-<meta name="twitter:image" content="https://phone-book.odumacorp.com/site/img/og.jpg">
+<meta name="twitter:image" content="https://phone-book.odumacorp.com/site/img/og.jpg?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Oduma Corp","url":"https://phone-book.odumacorp.com/",
  "logo":"https://phone-book.odumacorp.com/favicon.png","email":"odumacorp@gmail.com","telephone":"+254182759166",
@@ -94,15 +94,17 @@ img{max-width:100%;height:auto;display:block}
 .hdr .wrap{display:flex;align-items:center;gap:16px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto;min-height:44px}
 .brand img{width:34px;height:34px;border-radius:50%}
-/* Header logo: Oduma Corp's badge (76px, white ring, hanging below the bar) */
+/* Header logo: floating badge (76px, white, hanging below the bar). The circle is on a wrapper, so the square logo
+   inside it isn't clipped. */
 .hdr .brand{position:relative;z-index:2;gap:14px}
-.hdr .brand img{width:76px;height:76px;flex:none;object-fit:cover;background:#fff;border:3px solid #fff;
+.logo-badge{display:grid;place-items:center;width:76px;height:76px;flex:none;border-radius:50%;background:#fff;
   transform:translateY(20px);box-shadow:0 2px 4px rgba(15,27,51,.10),0 10px 24px -6px rgba(15,27,51,.30),0 24px 44px -18px rgba(0,52,127,.45);
   transition:transform .25s ease,box-shadow .25s ease}
-.hdr .brand:hover img{transform:translateY(18px);box-shadow:0 2px 4px rgba(15,27,51,.10),0 14px 30px -6px rgba(15,27,51,.32),0 30px 52px -18px rgba(0,52,127,.5)}
-@media (max-width:640px){.hdr .brand img{width:64px;height:64px;transform:translateY(16px)}.hdr .brand:hover img{transform:translateY(15px)}}
-@media (max-width:420px){.hdr .brand{gap:10px}.hdr .brand img{width:58px;height:58px;transform:translateY(15px)}}
-@media (prefers-reduced-motion:reduce){.hdr .brand img{transition:none}}
+.hdr .brand .logo-badge img{width:50px;height:50px;object-fit:contain;border-radius:0}
+.hdr .brand:hover .logo-badge{transform:translateY(18px);box-shadow:0 2px 4px rgba(15,27,51,.10),0 14px 30px -6px rgba(15,27,51,.32),0 30px 52px -18px rgba(0,52,127,.5)}
+@media (max-width:640px){.logo-badge{width:64px;height:64px;transform:translateY(16px)}.hdr .brand .logo-badge img{width:42px;height:42px}.hdr .brand:hover .logo-badge{transform:translateY(15px)}}
+@media (max-width:420px){.hdr .brand{gap:10px}.logo-badge{width:58px;height:58px;transform:translateY(15px)}.hdr .brand .logo-badge img{width:38px;height:38px}}
+@media (prefers-reduced-motion:reduce){.logo-badge{transition:none}}
 .brand b{font-size:17px;letter-spacing:-.02em;display:block;line-height:1.1}
 .brand small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
 .nav{display:flex;align-items:center;gap:4px}
@@ -464,7 +466,7 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
 <header class="hdr">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Remote Phonebook by Oduma Corp, home">
-      <img src="/site/img/logo-320.webp" width="76" height="76" alt="" fetchpriority="high" id="brand-logo" data-solution="remote-phonebook">
+      <i class="logo-badge"><img src="/site/img/logo-320.webp?v=2" width="50" height="50" alt="" fetchpriority="high" id="brand-logo" data-solution="remote-phonebook"></i>
       <span><b>Remote Phonebook</b><small>by Oduma Corp</small></span>
     </a>
     <nav class="nav" id="drawer" aria-label="Main">
@@ -1097,7 +1099,7 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
   (function () {
     var img = document.getElementById('brand-logo');
     if (!img || !img.dataset.solution) return;
-    var KEY = 'pb.brandLogo', BUILT_IN = '/site/img/logo-320.webp';
+    var KEY = 'pb.brandLogo', BUILT_IN = '/site/img/logo-320.webp?v=2';
     function use(src) { if (src && img.getAttribute('src') !== src) img.src = src; }
     try { use(localStorage.getItem(KEY)); } catch (e) {}
     img.addEventListener('error', function () { if (img.getAttribute('src') !== BUILT_IN) img.src = BUILT_IN; });
