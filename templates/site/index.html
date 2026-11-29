@@ -94,6 +94,15 @@ img{max-width:100%;height:auto;display:block}
 .hdr .wrap{display:flex;align-items:center;gap:16px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto;min-height:44px}
 .brand img{width:34px;height:34px;border-radius:50%}
+/* Header logo: Oduma Corp's badge (76px, white ring, hanging below the bar) */
+.hdr .brand{position:relative;z-index:2;gap:14px}
+.hdr .brand img{width:76px;height:76px;flex:none;object-fit:cover;background:#fff;border:3px solid #fff;
+  transform:translateY(20px);box-shadow:0 2px 4px rgba(15,27,51,.10),0 10px 24px -6px rgba(15,27,51,.30),0 24px 44px -18px rgba(0,52,127,.45);
+  transition:transform .25s ease,box-shadow .25s ease}
+.hdr .brand:hover img{transform:translateY(18px);box-shadow:0 2px 4px rgba(15,27,51,.10),0 14px 30px -6px rgba(15,27,51,.32),0 30px 52px -18px rgba(0,52,127,.5)}
+@media (max-width:640px){.hdr .brand img{width:64px;height:64px;transform:translateY(16px)}.hdr .brand:hover img{transform:translateY(15px)}}
+@media (max-width:420px){.hdr .brand{gap:10px}.hdr .brand img{width:58px;height:58px;transform:translateY(15px)}}
+@media (prefers-reduced-motion:reduce){.hdr .brand img{transition:none}}
 .brand b{font-size:17px;letter-spacing:-.02em;display:block;line-height:1.1}
 .brand small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
 .nav{display:flex;align-items:center;gap:4px}
@@ -455,7 +464,7 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
 <header class="hdr">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Remote Phonebook by Oduma Corp, home">
-      <img src="/site/img/logo-96.webp" width="34" height="34" alt="">
+      <img src="/site/img/logo-320.webp" width="76" height="76" alt="" fetchpriority="high" id="brand-logo" data-solution="remote-phonebook">
       <span><b>Remote Phonebook</b><small>by Oduma Corp</small></span>
     </a>
     <nav class="nav" id="drawer" aria-label="Main">
@@ -1082,6 +1091,25 @@ footer li a,footer li span{display:inline-flex;align-items:center;gap:8px;min-he
 
   // Already logged in on this browser: "Log in" becomes "Open the app"
   try { if (localStorage.getItem('phonebook.token')) document.querySelectorAll('[data-login]').forEach(function (a) { a.textContent = 'Open the app'; }); } catch (e) {}
+
+  // Header logo: the one set for this solution in Oduma Corp's admin (App downloads → Solutions), if any.
+  // The last one seen is remembered so it shows at once next time; the built-in logo stays if there's none.
+  (function () {
+    var img = document.getElementById('brand-logo');
+    if (!img || !img.dataset.solution) return;
+    var KEY = 'pb.brandLogo', BUILT_IN = '/site/img/logo-320.webp';
+    function use(src) { if (src && img.getAttribute('src') !== src) img.src = src; }
+    try { use(localStorage.getItem(KEY)); } catch (e) {}
+    img.addEventListener('error', function () { if (img.getAttribute('src') !== BUILT_IN) img.src = BUILT_IN; });
+    if (!window.fetch) return;
+    fetch('https://app.odumacorp.com/api/solutions/' + encodeURIComponent(img.dataset.solution) + '/')
+      .then(function (r) { return r.ok ? r.json() : (r.status === 404 ? {} : Promise.reject()); })
+      .then(function (d) {
+        try { d.logo ? localStorage.setItem(KEY, d.logo) : localStorage.removeItem(KEY); } catch (e) {}
+        use(d.logo || BUILT_IN);
+      })
+      .catch(function () {});  // app asleep or offline: keep what's shown
+  })();
 
   // Header border once scrolled
   var hdr = document.querySelector('.hdr');
