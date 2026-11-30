@@ -31,9 +31,14 @@
 
 <form method="get" class="row card" style="padding:14px 18px">
   <b>View as:</b>
-  <select name="role" onchange="this.form.submit()" style="max-width:280px">
+  <select name="role" onchange="if (this.form.person) this.form.person.value=''; this.form.submit()" style="max-width:280px" aria-label="Role">
     {% for key, name in choices %}<option value="{{ key }}" {{ 'selected' if key == role }}>{{ name }}</option>{% endfor %}
   </select>
+  {% if people %}<b>or person:</b>
+  <select name="person" onchange="this.form.submit()" style="max-width:280px" aria-label="Person">
+    <option value="">(the role above)</option>
+    {% for id, name in people %}<option value="{{ id }}" {{ 'selected' if id == person }}>{{ name }}</option>{% endfor %}
+  </select>{% endif %}
   <span class="muted">Members dial {% if dial and dial != main_code %}<b>{{ dial }}</b>, or {% endif %}<b>{{ main_code }}</b> and choose <b>3. My organisations</b>.</span>
 </form>
 
@@ -82,7 +87,7 @@
   async function show() {
     const res = await fetch('/platform/org/{{ org.id }}/preview/ussd', { method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': {{ csrf|tojson }} },
-      body: JSON.stringify({ inputs, role: {{ role|tojson }} }) });
+      body: JSON.stringify({ inputs, role: {{ role|tojson }}, person: {{ person|tojson }} }) });
     const data = await res.json().catch(() => ({ screen: 'Something went wrong.' }));
     screen.textContent = data.screen;
     screen.classList.toggle('ended', !!data.end);

@@ -64,6 +64,8 @@ def test_publish_and_members_see_it_on_ussd(client, register, dial, fake_sms):
     client.post(f"/platform/org/{t}/contacts", data={"csrf": csrf, "name": "Front desk", "phone": "0720111222", "group_name": "Office"})
     client.post(f"/platform/org/{t}/contacts", data={"csrf": csrf, "name": "Advocate Wanjiku", "phone": "0720333444",
                                                       "title": "Advocate", "group_name": "Advocates"})
+    for n in range(1, 4):  # more than one screen of contacts, so USSD offers the categories
+        client.post(f"/platform/org/{t}/contacts", data={"csrf": csrf, "name": f"Office line {n}", "phone": f"072055500{n}", "group_name": "Office"})
     client.post(f"/platform/org/{t}/emergency", data={"csrf": csrf, "name": "Ambulance", "phone": "1199"})
 
     s = login_ussd(dial, "+254712345678")  # the member

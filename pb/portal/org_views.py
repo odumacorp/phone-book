@@ -5,10 +5,12 @@ supervisor or publisher only gets the parts their role allows. Platform staff wh
 any workspace (from the organisation's page) to help set it up; everything is in the audit log.
 """
 import datetime
+import json
 import time
 
 from flask import abort, g, redirect, render_template, request, url_for
 
+from pb.audit import AUDIT_PAGE, audit_entries
 from pb.billing import ussd_codes
 from flask import jsonify
 
@@ -33,6 +35,7 @@ AREAS = {  # area: (permission, module)
     "history": (("announcements.publish", "contacts.manage", "emergency.manage"), None),
     "lists": (("roles.custom", "tenant.admins.manage"), None),
     "settings": ("tenant.settings.manage", None),
+    "audit": ("audit.view", None),
     # the Admin panel (dashboard): admins run it; read-only roles (Auditor) see the charts as viewers
     "stats": (("members.manage", "tenant.settings.manage", "announcements.publish", "contacts.manage", "members.view",
                "audit.view"), None),
@@ -72,7 +75,11 @@ def open_workspace(tenant_id):
 
 def page(template, **values):
     tenant_id = g.org["id"]
+    people = {}
+    for m in TenantRepo(tenant_id).all("memberships"):
+        people[f"m:{m['id']}"] = m["display_name"] or local_number(m["user_phone"])
     return render_template(template, org=g.org, areas=g.org_areas, staff_help=g.org_staff_help, page="org",
+                           audience_people=people,
                            org_logo=org_profile.logo_url(tenant_id),
                            audience_departments=[(d["id"], d["name"]) for d in structure.departments(tenant_id)],
                            audience_groups=[(x["id"], x["name"]) for x in structure.groups(tenant_id)], **values)
@@ -806,19 +813,41 @@ def _preview_role(tenant_id):
     return role if role in dict(audience_choices(tenant_id)) else "member"
 
 
+def _preview_people(tenant_id):
+    """Members to preview as (only for people who may see the members list)."""
+    if "members" not in g.org_areas:
+        return []
+    return [(m["id"], m["display_name"] or local_number(m["user_phone"]))
+            for m in TenantRepo(tenant_id).all("memberships", "status = 'active'", order="display_name, user_phone")]
+
+
+def _preview_person(tenant_id):
+    """(membership id, their tags) for "View as person", or (None, None)."""
+    raw = str(request.values.get("person") or (request.get_json(silent=True) or {}).get("person") or "")
+    if not raw.isdigit() or "members" not in g.org_areas:
+        return None, None
+    member = TenantRepo(tenant_id).one("memberships", "id = ? AND status = 'active'", (int(raw),))
+    if not member:
+        return None, None
+    return member["id"], content.viewer_roles(tenant_id, member["user_phone"])
+
+
 @bp.route("/org/<int:tenant_id>/preview", methods=["GET"])
 def org_preview(tenant_id):
     t, _areas = open_workspace(tenant_id)
     require_area("preview")
     role = _preview_role(tenant_id)
+    person, tags = _preview_person(tenant_id)
+    tags = tags or {role}
     allocations = ussd_codes.allocations(tenant_id)
-    contacts = content.visible_contacts(tenant_id, None, emergency=False, roles={role})
+    contacts = content.visible_contacts(tenant_id, None, emergency=False, roles=tags)
     grouped = {}
     for c in contacts:
         grouped.setdefault(c["group_name"] or "Contacts", []).append(c)
     return page("platform/org/preview.html", role=role, choices=audience_choices(tenant_id),
-                notices=content.visible_notices(tenant_id, None, roles={role}),
-                emergency=content.visible_contacts(tenant_id, None, emergency=True, roles={role}), grouped=grouped,
+                notices=content.visible_notices(tenant_id, None, roles=tags),
+                emergency=content.visible_contacts(tenant_id, None, emergency=True, roles=tags), grouped=grouped,
+                person=person, people=_preview_people(tenant_id),
                 dial=ussd_codes.dial_string(allocations[0]) if allocations else None, main_code=ussd_codes.main_code())
 
 
@@ -829,8 +858,9 @@ def org_preview_ussd(tenant_id):
     require_area("preview")
     body = request.get_json(silent=True) or {}
     inputs = [str(x).strip()[:160] for x in (body.get("inputs") or [])][:30]
+    tags = _preview_person(tenant_id)[1] or {_preview_role(tenant_id)}
     screen_text = ussd_orgs.org_menu({"tenant_id": tenant_id, "name": t["name"]}, "preview", "preview", inputs,
-                                     ussd_orgs.preview_contact_menu, roles={_preview_role(tenant_id)}, simulate=True)
+                                     ussd_orgs.preview_contact_menu, roles=tags, simulate=True)
     return jsonify({"screen": screen_text[4:], "end": screen_text.startswith("END ")})
 
 
@@ -850,6 +880,49 @@ def org_preview_notice(tenant_id):
 
 
 # ---------------------------------------------------------------- history: deleted and expired items
+
+AUDIT_FIELDS = {"name": "Name", "phone": "Phone", "title": "Title", "group_name": "Group", "email": "Email",
+                "audience": "Who can see it"}
+
+
+def _audit_row(row, names, choices):
+    """One audit entry in words for the organisation's admins (no IP addresses)."""
+    try:
+        details = json.loads(row["details"]) if isinstance(row["details"], str) else (row["details"] or {})
+    except ValueError:
+        details = {}
+    actor = row["actor"]
+    if actor.startswith("user:"):
+        who = names.get(actor[5:]) or local_number(actor[5:])
+    else:
+        who = "Automatic" if actor == "system" else "Oduma Corp"
+
+    def show(field, value):
+        if field == "audience":
+            return audience_text(value, choices)
+        if field == "phone" and value:
+            return local_number(value)
+        return value or "(empty)"
+
+    changes = details.get("changes") if isinstance(details, dict) else None
+    if changes:
+        lines = [f"{AUDIT_FIELDS.get(k, k)}: {show(k, old)} \u2192 {show(k, new)}" for k, (old, new) in changes.items()]
+        lines.insert(0, details.get("name") or "")
+    else:
+        lines = [f"{k}: {v}" for k, v in details.items()] if isinstance(details, dict) else [str(details)]
+    return {"at": row["created_at"], "who": who, "action": row["action"].replace(".", " \u00b7 ").replace("_", " "),
+            "lines": [line for line in lines if line]}
+
+
+@bp.route("/org/<int:tenant_id>/audit", methods=["GET"])
+def org_audit(tenant_id):
+    open_workspace(tenant_id)
+    require_area("audit")
+    names = {m["user_phone"]: m["display_name"] for m in TenantRepo(tenant_id).all("memberships")}
+    choices = audience_choices(tenant_id)
+    rows = [_audit_row(r, names, choices) for r in audit_entries(tenant_id=tenant_id)]
+    return page("platform/org/audit.html", rows=rows, limit=AUDIT_PAGE)
+
 
 @bp.route("/org/<int:tenant_id>/history", methods=["GET"])
 def org_history(tenant_id):

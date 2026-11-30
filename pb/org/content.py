@@ -42,9 +42,15 @@ def parse_audience(values, tenant_id):
             table = "departments" if kind == "d" else "member_groups"
             if not repo.one(table, "id = ?", (int(raw),)):
                 raise ValueError("One of the departments or groups no longer exists.")
-        elif v not in roles:
+        elif v.lstrip("!") not in roles:
             raise ValueError(f"Unknown role: {v}")
     return json.dumps(sorted(set(values)))
+
+
+def check_picker(form, name="audience"):
+    """"Only some people" with nobody ticked is a mistake to point out: saved as it is, it would mean everyone."""
+    if form.get(f"{name}_mode") == "some" and not [v for v in form.get(name) or [] if v and v != "everyone"]:
+        raise ValueError('Tick who can see it, or choose "Everyone".')
 
 
 def audience_roles(stored):
@@ -169,6 +175,9 @@ def _clean_contact(form, tenant_id):
         raise ValueError("Enter the contact's name.")
     if not phone:
         raise ValueError("Enter a valid phone number (e.g. 0712 345 678, or a short code like 999).")
+    check_picker(form)
+    if form.get("in_phone_books"):
+        check_picker(form, "pb_audience")
     return {
         "name": name,
         "phone": phone,
@@ -192,9 +201,13 @@ def save_contact(principal, tenant_id, form, emergency, contact_id=None):
             values["phone_book_audience"] = json.dumps(sorted(set(audience_roles(values["phone_book_audience"]) + personal)))
     repo, now = TenantRepo(tenant_id), int(time.time())
     if contact_id:
+        before = contact(tenant_id, contact_id)
         if not repo.update("org_contacts", "id = ?", (contact_id,), updated_at=now, **values):
             raise ValueError("That contact no longer exists.")
-        audit("org_contact.update", tenant_id, ("org_contact", contact_id), {"name": values["name"]}, actor=principal)
+        changes = {k: [before[k], values[k]] for k in ("name", "phone", "title", "group_name", "email", "audience")
+                   if before and (before[k] or "") != (values[k] or "")}
+        audit("org_contact.update", tenant_id, ("org_contact", contact_id), {"name": values["name"], "changes": changes},
+              actor=principal)
         return contact_id
     last = repo.one("org_contacts", "is_emergency = ?", (1 if emergency else 0,), columns="MAX(sort) AS n")
     position = (last["n"] or 0) + 1 if last and last["n"] else 0  # arranged list: new ones go at the end
@@ -464,6 +477,7 @@ def save_notice(principal, tenant_id, form, notice_id=None):
         raise ValueError("Give the notice a title.")
     if not body:
         raise ValueError("Write the notice.")
+    check_picker(form)
     expires_at = notice_expiry(form)
     values = {
         "title": title, "body": body, "audience": parse_audience(form.get("audience"), tenant_id),

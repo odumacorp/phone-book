@@ -16,6 +16,7 @@ from pb import messaging
 from pb.audit import audit
 from pb.config import AT_SENDER_ID, SMS_CHUNK, log
 from pb.db import fetch_all, get_db, sql
+from pb.demo import guard
 from pb.org import content
 from pb.tenancy import tenants as tenancy
 from pb.tenancy.repo import TenantRepo
@@ -104,6 +105,7 @@ def create(principal, tenant_id, form):
         raise ValueError("Choose how to send it.")
     if channels == "sms" and messaging.sms is None:
         raise ValueError("SMS isn't set up on the server yet. Choose In the app, or ask Oduma Corp to set up SMS.")
+    content.check_picker(form)
     audience = content.parse_audience(form.get("audience"), tenant_id)
     placement = str(form.get("placement") or "")
     if placement and placement[:2] not in ("d:", "g:"):
@@ -168,9 +170,12 @@ def send(tenant_id, reminder_id):
             notes.append("SMS isn't set up on the server, so no SMS was sent")
         elif phones:
             text = sms_text(org["name"], row["title"], row["body"])
-            parts = sms_parts(text) * len(phones)
-            sms_sent = len(phones)
-            send_bulk_sms(phones, text, tenant_id, reminder_id)
+            allowed = guard.without_blocked(phones, text, tenant_id)
+            if len(allowed) < len(phones):
+                notes.append(f"{len(phones) - len(allowed)} SMS held back (demo organisation)")
+            parts = sms_parts(text) * len(allowed)
+            sms_sent = len(allowed)
+            send_bulk_sms(allowed, text, tenant_id, reminder_id)
     repo.update("reminders", "id = ?", (reminder_id,), status="sent", sent_at=now, recipients=len(phones),
                 app_sent=app_sent, sms_sent=sms_sent, sms_parts=parts, note="; ".join(notes) or None)
     audit("reminder.sent", tenant_id, ("reminder", reminder_id),
@@ -198,7 +203,7 @@ def send_bulk_sms(phones, text, tenant_id=None, reminder_id=None):
     """Africa's Talking takes many recipients per request: send in batches from a background thread.
     With a reminder, each message is recorded for the dashboard (delivered when Africa's Talking reports it)."""
     client = messaging.sms
-    phones = messaging.without_test_accounts(phones)
+    phones = messaging.without_test_accounts(guard.without_blocked(phones, text, tenant_id))
     from pb.web import app
 
     def _send():

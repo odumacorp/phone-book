@@ -1,6 +1,7 @@
 import atexit
 import sqlite3
 import threading
+from contextlib import contextmanager
 from flask import g
 
 from pb.config import DATABASE_URL, DB_PATH
@@ -71,6 +72,45 @@ def close_db(_exc):
         pool().putconn(db)  # rolls back anything uncommitted
     else:
         db.close()
+
+
+class _DeferredCommit:
+    """A connection whose commit() does nothing: transaction() commits once, at the end."""
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+    def commit(self):
+        pass
+
+
+@contextmanager
+def transaction(keep=True):
+    """Run services (which each commit as they go) as one transaction on this app context's connection.
+    Everything is saved together at the end, or nothing is: on any error, and always when keep=False (a dry run)."""
+    conn = get_db()
+    if isinstance(conn, _DeferredCommit):
+        raise RuntimeError("Already inside a transaction")
+    conn.commit()
+    g.db = _DeferredCommit(conn)
+    saved = False
+    try:
+        yield
+        if keep:
+            # Postgres turns COMMIT into a silent rollback after a failed statement, even one whose error was caught
+            if DATABASE_URL and conn.info.transaction_status == psycopg.pq.TransactionStatus.INERROR:
+                raise RuntimeError("A statement failed inside the transaction: nothing was saved.")
+            conn.commit()
+            saved = True
+    finally:
+        g.db = conn
+        if not saved:
+            conn.rollback()
+            for cached in ("users", "rbac_cache"):  # they may hold rows that were never saved
+                g.pop(cached, None)
 
 
 def sql(query):

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>USSD simulator · Remote Phonebook</title>
+<link rel="icon" type="image/png" href="/favicon.png?v=2">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f8fb; color: #1f2937; font: 16px/1.5 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 360px; margin: 0 auto; padding: 20px 16px 40px; }
+  a { color: #1f6feb; font-weight: 600; }
+  h1 { font-size: 22px; margin: 12px 0 4px; }
+  p { margin: 0 0 14px; color: #5b6475; font-size: 15px; }
+  .phone { background: #1f2a37; border-radius: 30px; padding: 18px 16px 20px; color: #e6edf5; }
+  .bar { text-align: center; font-size: 13px; color: #9fb0c3; margin-bottom: 10px; }
+  #screen { margin: 0; background: #f4f6f2; color: #1b1f1a; border-radius: 14px; padding: 14px; min-height: 260px;
+            font: 15px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #screen.ended { background: #e9ecef; }
+  form { display: flex; gap: 8px; margin-top: 12px; }
+  input { flex: 1; min-width: 0; border: 0; border-radius: 10px; padding: 11px; font-size: 17px; text-align: center; }
+  button { border: 0; border-radius: 10px; padding: 11px 16px; font: 700 15px inherit; cursor: pointer; background: #1f6feb; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  #again { width: 100%; margin-top: 10px; background: #2c3a4b; }
+</style>
+</head>
+<body>
+<main>
+  <a href="/app">&larr; Back to the app</a>
+  <h1>USSD simulator</h1>
+  <p id="help">Checking your login…</p>
+  <div class="phone">
+    <div class="bar">USSD · {{ code }}</div>
+    <pre id="screen" aria-live="polite"></pre>
+    <form id="form" autocomplete="off">
+      <input id="reply" inputmode="text" maxlength="160" aria-label="Reply" disabled>
+      <button type="submit" id="send" disabled>Send</button>
+    </form>
+    <button type="button" id="again" disabled>Dial again</button>
+  </div>
+  <p style="margin-top:18px"><a href="https://developers.africastalking.com/simulator" target="_blank" rel="noopener">Open Africa's Talking's simulator &#8599;</a><br>
+    It calls the address set in your Africa's Talking sandbox. It shows this server only if that address reaches it.</p>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const screen = $('screen'), reply = $('reply'), send = $('send'), again = $('again'), help = $('help');
+  let token = null, session = '', inputs = [], ended = false, busy = false;
+  try { token = localStorage.getItem('phonebook.token'); } catch (e) {}
+
+  function enable(on) {
+    reply.disabled = send.disabled = !on || ended;
+    again.disabled = !on;
+    if (on && !ended) reply.focus();
+  }
+  function loggedOut() {
+    help.textContent = 'Log in to the app first, then open the simulator from its home screen.';
+    screen.textContent = '';
+    enable(false);
+  }
+  async function api(path, body) {
+    const headers = { Authorization: 'Bearer ' + token };
+    if (body) headers['Content-Type'] = 'application/json';
+    const res = await fetch(path, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) });
+    if (res.status === 401) { loggedOut(); throw new Error('logged out'); }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'error');
+    return data;
+  }
+  async function show(next) {
+    busy = true; enable(false);
+    try {
+      const data = await api('/api/ussd/simulate', { session, inputs: next });
+      inputs = next; ended = data.end; screen.textContent = data.screen;
+      screen.classList.toggle('ended', ended);
+    } catch (e) {
+      if (e.message === 'logged out') return;
+      screen.textContent = 'Something went wrong. Dial again.';
+      ended = true;
+    }
+    busy = false; enable(true);
+  }
+  function dial() {
+    session = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+    ended = false; reply.value = '';
+    show([]);
+  }
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const value = reply.value.trim();
+    if (!value || busy || ended) return;
+    reply.value = '';
+    show([...inputs, value]);
+  });
+  again.addEventListener('click', dial);
+
+  if (!token) { loggedOut(); return; }
+  api('/api/me').then((me) => {
+    const local = me.phone.replace(/^\+254/, '0');
+    help.textContent = 'You are dialling from ' + local + '. Enter that number, then your 4-digit USSD PIN. '
+      + 'This is the real menu: what you do here is saved.';
+    dial();
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

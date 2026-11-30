@@ -1,0 +1,777 @@
+{
+  "_about": "Demo data for the seed_demo_wandabwa command. Every person and every 0700 55x xxx number is invented; only the firm's public details are real. Edit freely, then check with: python scripts/seed_demo_wandabwa.py --dry-run. A re-run only adds what's missing: to apply changes to existing records, remove the demo first. People with a \"login\" take their mobile number from the environment.",
+  "tag": "wandabwa-demo",
+  "organisation": {
+    "name": "Wandabwa Advocates (Demo)",
+    "edition": "legal",
+    "plan": "enterprise_standard",
+    "logo": "wandabwa-logo.webp",
+    "profile": {
+      "about": "Demonstration organisation. The people, numbers and files shown here are invented.\nOffice mobile: 0794 819647.",
+      "phone": "+254 20 273 1745",
+      "email": "info@wandabwaadvocates.co.ke",
+      "website": "https://wandabwaadvocates.co.ke",
+      "address": "AEA Plaza, 6th Floor, Valley Road, Nairobi"
+    }
+  },
+  "branches": [
+    {
+      "key": "nairobi",
+      "department": "Nairobi office"
+    },
+    {
+      "key": "mombasa",
+      "department": "Mombasa office",
+      "front_desk": {
+        "name": "Mombasa desk",
+        "title": "Mombasa office front desk",
+        "phone": "0700 550 001"
+      }
+    },
+    {
+      "key": "nakuru",
+      "department": "Nakuru office",
+      "front_desk": {
+        "name": "Nakuru desk",
+        "title": "Nakuru office front desk",
+        "phone": "0700 550 002"
+      }
+    },
+    {
+      "key": "kisumu",
+      "department": "Kisumu office",
+      "front_desk": {
+        "name": "Kisumu desk",
+        "title": "Kisumu office front desk",
+        "phone": "0700 550 003"
+      }
+    },
+    {
+      "key": "narok",
+      "department": "Narok office",
+      "front_desk": {
+        "name": "Narok desk",
+        "title": "Narok office front desk",
+        "phone": "0700 550 004"
+      }
+    },
+    {
+      "key": "kakamega",
+      "department": "Kakamega office",
+      "front_desk": {
+        "name": "Kakamega desk",
+        "title": "Kakamega office front desk",
+        "phone": "0700 550 005"
+      }
+    },
+    {
+      "key": "kitale",
+      "department": "Kitale office",
+      "front_desk": {
+        "name": "Kitale desk",
+        "title": "Kitale office front desk",
+        "phone": "0700 550 006"
+      }
+    },
+    {
+      "key": "bungoma",
+      "department": "Bungoma office",
+      "front_desk": {
+        "name": "Bungoma desk",
+        "title": "Bungoma office front desk",
+        "phone": "0700 550 007"
+      }
+    },
+    {
+      "key": "eldoret",
+      "department": "Eldoret office",
+      "front_desk": {
+        "name": "Eldoret desk",
+        "title": "Eldoret office front desk",
+        "phone": "0700 550 008"
+      }
+    }
+  ],
+  "desks": [
+    {
+      "key": "reception",
+      "department": "Reception",
+      "name": "Reception",
+      "title": "Reception desk",
+      "phone": "+254 20 273 1745",
+      "also_seen_by": "everyone"
+    },
+    {
+      "key": "litigation",
+      "department": "Litigation & Dispute Resolution",
+      "name": "Litigation",
+      "title": "Litigation & Dispute Resolution desk",
+      "phone": "0700 550 101",
+      "also_seen_by": [
+        "litigation",
+        "agents"
+      ]
+    },
+    {
+      "key": "corporate",
+      "department": "Corporate & Commercial",
+      "name": "Corporate",
+      "title": "Corporate & Commercial desk",
+      "phone": "0700 550 102",
+      "also_seen_by": [
+        "corporate"
+      ]
+    },
+    {
+      "key": "conveyancing",
+      "department": "Real Estate & Conveyancing",
+      "name": "Conveyancing",
+      "title": "Real Estate & Conveyancing desk",
+      "phone": "0700 550 103",
+      "also_seen_by": [
+        "conveyancing"
+      ]
+    },
+    {
+      "key": "banking",
+      "department": "Banking & Finance",
+      "name": "Banking",
+      "title": "Banking & Finance desk",
+      "phone": "0700 550 104",
+      "also_seen_by": []
+    },
+    {
+      "key": "employment",
+      "department": "Employment",
+      "name": "Employment",
+      "title": "Employment desk",
+      "phone": "0700 550 105",
+      "also_seen_by": []
+    },
+    {
+      "key": "ip",
+      "department": "Intellectual Property",
+      "name": "IP desk",
+      "title": "Intellectual Property desk",
+      "phone": "0700 550 106",
+      "also_seen_by": []
+    },
+    {
+      "key": "procurement",
+      "department": "Procurement & Regulatory Compliance",
+      "name": "Procurement",
+      "title": "Procurement & Regulatory Compliance desk",
+      "phone": "0700 550 107",
+      "also_seen_by": []
+    },
+    {
+      "key": "succession",
+      "department": "Succession & Land",
+      "name": "Succession",
+      "title": "Succession & Land desk",
+      "phone": "0700 550 108",
+      "also_seen_by": [
+        "succession"
+      ]
+    },
+    {
+      "key": "accounts",
+      "department": "Accounts",
+      "name": "Accounts",
+      "title": "Accounts desk",
+      "phone": "0700 550 109",
+      "also_seen_by": []
+    }
+  ],
+  "staff": [
+    {
+      "key": "beatrice",
+      "name": "Beatrice Njoroge",
+      "title": "Firm Administrator",
+      "branch": "nairobi",
+      "work": "0700 551 001",
+      "role": "org_owner",
+      "login": "admin"
+    },
+    {
+      "key": "samuel",
+      "name": "Samuel Otieno",
+      "title": "Lead Partner",
+      "branch": "nairobi",
+      "work": "0700 551 002",
+      "desk": "litigation",
+      "mobile": "0700 552 002"
+    },
+    {
+      "key": "grace",
+      "name": "Grace Wambui",
+      "title": "Partner",
+      "branch": "nairobi",
+      "work": "0700 551 003",
+      "desk": "corporate",
+      "mobile": "0700 552 003"
+    },
+    {
+      "key": "peter",
+      "name": "Peter Kiplagat",
+      "title": "Partner",
+      "branch": "nairobi",
+      "work": "0700 551 004",
+      "desk": "conveyancing",
+      "mobile": "0700 552 004"
+    },
+    {
+      "key": "halima",
+      "name": "Halima Abdi",
+      "title": "Partner",
+      "branch": "nairobi",
+      "work": "0700 551 005",
+      "desk": "banking",
+      "mobile": "0700 552 005"
+    },
+    {
+      "key": "daniel",
+      "name": "Daniel Mutua",
+      "title": "Senior Associate",
+      "branch": "nairobi",
+      "work": "0700 551 006",
+      "desk": "litigation",
+      "mobile": "0700 552 006"
+    },
+    {
+      "key": "caroline",
+      "name": "Caroline Chebet",
+      "title": "Senior Associate",
+      "branch": "nairobi",
+      "work": "0700 551 007",
+      "desk": "conveyancing",
+      "mobile": "0700 552 007"
+    },
+    {
+      "key": "joseph",
+      "name": "Joseph Barasa",
+      "title": "Senior Associate",
+      "branch": "nairobi",
+      "work": "0700 551 008",
+      "desk": "succession",
+      "mobile": "0700 552 008"
+    },
+    {
+      "key": "naomi",
+      "name": "Naomi Achieng",
+      "title": "Senior Associate",
+      "branch": "nairobi",
+      "work": "0700 551 009",
+      "desk": "employment",
+      "mobile": "0700 552 009"
+    },
+    {
+      "key": "brian",
+      "name": "Brian Kamau",
+      "title": "Associate",
+      "branch": "nairobi",
+      "work": "0700 551 010",
+      "desk": "conveyancing",
+      "login": "associate"
+    },
+    {
+      "key": "faith",
+      "name": "Faith Moraa",
+      "title": "Associate",
+      "branch": "nairobi",
+      "work": "0700 551 011",
+      "desk": "litigation",
+      "mobile": "0700 552 011"
+    },
+    {
+      "key": "kevin",
+      "name": "Kevin Odhiambo",
+      "title": "Associate",
+      "branch": "nairobi",
+      "work": "0700 551 012",
+      "desk": "ip",
+      "mobile": "0700 552 012"
+    },
+    {
+      "key": "sharon",
+      "name": "Sharon Wairimu",
+      "title": "Associate",
+      "branch": "nairobi",
+      "work": "0700 551 013",
+      "desk": "procurement",
+      "mobile": "0700 552 013"
+    },
+    {
+      "key": "dennis",
+      "name": "Dennis Rotich",
+      "title": "Pupil",
+      "branch": "nairobi",
+      "work": "0700 551 014",
+      "desk": "litigation",
+      "mobile": "0700 552 014"
+    },
+    {
+      "key": "lilian",
+      "name": "Lilian Nasimiyu",
+      "title": "Pupil",
+      "branch": "nairobi",
+      "work": "0700 551 015",
+      "desk": "corporate",
+      "mobile": "0700 552 015"
+    },
+    {
+      "key": "collins",
+      "name": "Collins Mwangi",
+      "title": "Pupil",
+      "branch": "nairobi",
+      "work": "0700 551 016",
+      "desk": "conveyancing",
+      "mobile": "0700 552 016"
+    },
+    {
+      "key": "moses",
+      "name": "Moses Wekesa",
+      "title": "Court Clerk",
+      "branch": "nairobi",
+      "work": "0700 551 017",
+      "desk": "litigation",
+      "mobile": "0700 552 017"
+    },
+    {
+      "key": "janet",
+      "name": "Janet Atieno",
+      "title": "Receptionist",
+      "branch": "nairobi",
+      "work": "0700 551 018",
+      "desk": "reception",
+      "mobile": "0700 552 018"
+    },
+    {
+      "key": "francis",
+      "name": "Francis Kariuki",
+      "title": "Accountant",
+      "branch": "nairobi",
+      "work": "0700 551 019",
+      "desk": "accounts",
+      "mobile": "0700 552 019"
+    },
+    {
+      "key": "amina",
+      "name": "Amina Said",
+      "title": "Associate",
+      "branch": "mombasa",
+      "work": "0700 551 020",
+      "mobile": "0700 552 020"
+    },
+    {
+      "key": "hassan",
+      "name": "Hassan Omar",
+      "title": "Court Clerk",
+      "branch": "mombasa",
+      "work": "0700 551 021",
+      "mobile": "0700 552 021"
+    },
+    {
+      "key": "purity",
+      "name": "Purity Jeptoo",
+      "title": "Associate",
+      "branch": "nakuru",
+      "work": "0700 551 022",
+      "mobile": "0700 552 022"
+    },
+    {
+      "key": "victor",
+      "name": "Victor Onyango",
+      "title": "Associate",
+      "branch": "kisumu",
+      "work": "0700 551 023",
+      "mobile": "0700 552 023"
+    },
+    {
+      "key": "naserian",
+      "name": "Naserian Saitoti",
+      "title": "Associate",
+      "branch": "narok",
+      "work": "0700 551 024",
+      "mobile": "0700 552 024"
+    },
+    {
+      "key": "edwin",
+      "name": "Edwin Shikuku",
+      "title": "Associate",
+      "branch": "kakamega",
+      "work": "0700 551 025",
+      "mobile": "0700 552 025"
+    },
+    {
+      "key": "mary",
+      "name": "Mary Nekesa",
+      "title": "Court Clerk",
+      "branch": "kitale",
+      "work": "0700 551 026",
+      "mobile": "0700 552 026"
+    },
+    {
+      "key": "isaac",
+      "name": "Isaac Wafula",
+      "title": "Associate",
+      "branch": "bungoma",
+      "work": "0700 551 027",
+      "mobile": "0700 552 027"
+    },
+    {
+      "key": "cynthia",
+      "name": "Cynthia Kosgei",
+      "title": "Associate",
+      "branch": "eldoret",
+      "work": "0700 551 028",
+      "mobile": "0700 552 028"
+    }
+  ],
+  "agents": [
+    {
+      "key": "rashid",
+      "name": "Rashid Mwinyi",
+      "title": "Correspondent Advocate, Mombasa",
+      "work": "0700 553 001",
+      "instructed_by": [
+        "samuel",
+        "amina"
+      ],
+      "mobile": "0700 553 101"
+    },
+    {
+      "key": "dorcas",
+      "name": "Dorcas Anyango",
+      "title": "Correspondent Advocate, Kisumu",
+      "work": "0700 553 002",
+      "instructed_by": [
+        "daniel",
+        "faith"
+      ],
+      "login": "agent"
+    },
+    {
+      "key": "elijah",
+      "name": "Elijah Kiprono",
+      "title": "Process Server, Eldoret",
+      "work": "0700 553 003",
+      "instructed_by": [
+        "daniel"
+      ],
+      "mobile": "0700 553 103"
+    },
+    {
+      "key": "ruth",
+      "name": "Ruth Njeri",
+      "title": "Process Server, Nakuru",
+      "work": "0700 553 004",
+      "instructed_by": [
+        "faith",
+        "purity"
+      ],
+      "mobile": "0700 553 104"
+    },
+    {
+      "key": "stephen",
+      "name": "Stephen Mulama",
+      "title": "Process Server, Kakamega",
+      "work": "0700 553 005",
+      "instructed_by": [
+        "daniel",
+        "edwin"
+      ],
+      "mobile": "0700 553 105"
+    },
+    {
+      "key": "joyce",
+      "name": "Joyce Sankau",
+      "title": "Correspondent Advocate, Narok",
+      "work": "0700 553 006",
+      "instructed_by": [
+        "faith"
+      ],
+      "mobile": "0700 553 106"
+    }
+  ],
+  "client_groups": [
+    {
+      "key": "conveyancing",
+      "name": "Conveyancing clients",
+      "prefix": "CONV"
+    },
+    {
+      "key": "litigation",
+      "name": "Litigation clients",
+      "prefix": "LIT"
+    },
+    {
+      "key": "succession",
+      "name": "Succession & Land clients",
+      "prefix": "SUC"
+    },
+    {
+      "key": "corporate",
+      "name": "Corporate clients",
+      "prefix": "CORP"
+    }
+  ],
+  "clients": [
+    {
+      "key": "conveyancing1",
+      "name": "Mwanaisha Juma",
+      "group": "conveyancing",
+      "branch": "mombasa",
+      "advocate": "brian",
+      "file_ref": "CONV/2026/014",
+      "login": "conveyancing_client"
+    },
+    {
+      "key": "conveyancing2",
+      "name": "Patrick Njuguna",
+      "group": "conveyancing",
+      "branch": "nairobi",
+      "advocate": "caroline",
+      "file_ref": "CONV/2026/015",
+      "mobile": "0700 554 002"
+    },
+    {
+      "key": "conveyancing3",
+      "name": "Susan Auma",
+      "group": "conveyancing",
+      "branch": "kisumu",
+      "advocate": "brian",
+      "file_ref": "CONV/2026/016",
+      "mobile": "0700 554 003"
+    },
+    {
+      "key": "conveyancing4",
+      "name": "James Kipkemboi",
+      "group": "conveyancing",
+      "branch": "eldoret",
+      "advocate": "cynthia",
+      "file_ref": "CONV/2026/017",
+      "mobile": "0700 554 004"
+    },
+    {
+      "key": "conveyancing5",
+      "name": "Rose Muthoni",
+      "group": "conveyancing",
+      "branch": "nakuru",
+      "advocate": "purity",
+      "file_ref": "CONV/2026/018",
+      "mobile": "0700 554 005"
+    },
+    {
+      "key": "conveyancing6",
+      "name": "Ali Mohamed",
+      "group": "conveyancing",
+      "branch": "mombasa",
+      "advocate": "amina",
+      "file_ref": "CONV/2026/019",
+      "mobile": "0700 554 006"
+    },
+    {
+      "key": "conveyancing7",
+      "name": "Margaret Chepkoech",
+      "group": "conveyancing",
+      "branch": "nairobi",
+      "advocate": "peter",
+      "file_ref": "CONV/2026/020",
+      "mobile": "0700 554 007"
+    },
+    {
+      "key": "conveyancing8",
+      "name": "Anthony Masinde",
+      "group": "conveyancing",
+      "branch": "bungoma",
+      "advocate": "isaac",
+      "file_ref": "CONV/2026/021",
+      "mobile": "0700 554 008"
+    },
+    {
+      "key": "litigation1",
+      "name": "George Ouma",
+      "group": "litigation",
+      "branch": "kisumu",
+      "advocate": "faith",
+      "file_ref": "LIT/2026/014",
+      "login": "litigation_client"
+    },
+    {
+      "key": "litigation2",
+      "name": "Tabitha Wanjiku",
+      "group": "litigation",
+      "branch": "nairobi",
+      "advocate": "daniel",
+      "file_ref": "LIT/2026/015",
+      "mobile": "0700 554 010"
+    },
+    {
+      "key": "litigation3",
+      "name": "Kennedy Kibet",
+      "group": "litigation",
+      "branch": "eldoret",
+      "advocate": "daniel",
+      "file_ref": "LIT/2026/016",
+      "mobile": "0700 554 011"
+    },
+    {
+      "key": "litigation4",
+      "name": "Zainab Hamisi",
+      "group": "litigation",
+      "branch": "mombasa",
+      "advocate": "samuel",
+      "file_ref": "LIT/2026/017",
+      "mobile": "0700 554 012"
+    },
+    {
+      "key": "litigation5",
+      "name": "Martin Wanyama",
+      "group": "litigation",
+      "branch": "kakamega",
+      "advocate": "edwin",
+      "file_ref": "LIT/2026/018",
+      "mobile": "0700 554 013"
+    },
+    {
+      "key": "litigation6",
+      "name": "Nancy Kemunto",
+      "group": "litigation",
+      "branch": "nakuru",
+      "advocate": "faith",
+      "file_ref": "LIT/2026/019",
+      "mobile": "0700 554 014"
+    },
+    {
+      "key": "litigation7",
+      "name": "Paul Lekishon",
+      "group": "litigation",
+      "branch": "narok",
+      "advocate": "naserian",
+      "file_ref": "LIT/2026/020",
+      "mobile": "0700 554 015"
+    },
+    {
+      "key": "litigation8",
+      "name": "Irene Khisa",
+      "group": "litigation",
+      "branch": "kitale",
+      "advocate": "samuel",
+      "file_ref": "LIT/2026/021",
+      "mobile": "0700 554 016"
+    },
+    {
+      "key": "succession1",
+      "name": "Eunice Nyambura",
+      "group": "succession",
+      "branch": "nairobi",
+      "advocate": "joseph",
+      "file_ref": "SUC/2026/014",
+      "mobile": "0700 554 017"
+    },
+    {
+      "key": "succession2",
+      "name": "Charles Ochieng",
+      "group": "succession",
+      "branch": "kisumu",
+      "advocate": "joseph",
+      "file_ref": "SUC/2026/015",
+      "mobile": "0700 554 018"
+    },
+    {
+      "key": "succession3",
+      "name": "Hellen Cherono",
+      "group": "succession",
+      "branch": "kitale",
+      "advocate": "joseph",
+      "file_ref": "SUC/2026/016",
+      "mobile": "0700 554 019"
+    },
+    {
+      "key": "succession4",
+      "name": "David Simiyu",
+      "group": "succession",
+      "branch": "bungoma",
+      "advocate": "isaac",
+      "file_ref": "SUC/2026/017",
+      "mobile": "0700 554 020"
+    },
+    {
+      "key": "succession5",
+      "name": "Veronica Naisiae",
+      "group": "succession",
+      "branch": "narok",
+      "advocate": "naserian",
+      "file_ref": "SUC/2026/018",
+      "mobile": "0700 554 021"
+    },
+    {
+      "key": "corporate1",
+      "name": "Lucy Wanjiru (Tumaini Fresh Produce)",
+      "group": "corporate",
+      "branch": "nairobi",
+      "advocate": "grace",
+      "file_ref": "CORP/2026/014",
+      "mobile": "0700 554 022"
+    },
+    {
+      "key": "corporate2",
+      "name": "Michael Odera (Bahari Haulage)",
+      "group": "corporate",
+      "branch": "mombasa",
+      "advocate": "grace",
+      "file_ref": "CORP/2026/015",
+      "mobile": "0700 554 023"
+    },
+    {
+      "key": "corporate3",
+      "name": "Agnes Jelimo (Highland Agro Supplies)",
+      "group": "corporate",
+      "branch": "eldoret",
+      "advocate": "grace",
+      "file_ref": "CORP/2026/016",
+      "mobile": "0700 554 024"
+    }
+  ],
+  "notices": [
+    {
+      "key": "closing",
+      "title": "Offices close early 24 Dec",
+      "body": "Our offices close at 1 pm on {closing_date}.",
+      "audience": "everyone",
+      "pinned": true,
+      "expires": "closing"
+    },
+    {
+      "key": "mombasa_hours",
+      "title": "New Mombasa office hours",
+      "body": "From {hours_date} the Mombasa office is open 8.30 am to 4.30 pm, Monday to Friday.",
+      "audience": "branch:mombasa",
+      "expires": "days:90"
+    },
+    {
+      "key": "signing_documents",
+      "title": "Documents to bring to sign",
+      "body": "Please bring: your original ID, KRA PIN certificate, 2 passport photos and the signed sale agreement.",
+      "audience": "clients:conveyancing",
+      "expires": "days:90"
+    }
+  ],
+  "reminders": [
+    {
+      "key": "hearing",
+      "client": "litigation1",
+      "title": "Your hearing",
+      "when": "hearing",
+      "body": "Your hearing is on {hearing_date} at 9 am. Please bring your ID."
+    },
+    {
+      "key": "signing",
+      "client": "conveyancing1",
+      "title": "Signing appointment",
+      "when": "signing",
+      "body": "Your signing appointment is on {signing_date} at 10 am at our Nairobi office. Please bring your ID."
+    }
+  ]
+}

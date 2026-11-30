@@ -1,7 +1,9 @@
+import re
 import threading
 from flask import g
 
 from pb.config import AT_API_KEY, AT_SENDER_ID, AT_USERNAME, AT_VOICE_NUMBER, log
+from pb.demo import guard
 
 
 sms = None
@@ -26,8 +28,16 @@ def without_test_accounts(phones):
     return [p for p in phones if not is_test_account(p)]
 
 
+def log_blocked(to, message, reason):
+    log.info("DEMO SMS to %s not sent (%s): %s", to, reason, re.sub(r"(code is )\d+", r"\1******", message))
+
+
 def send_sms_async(to, message):
     g.action_done = True  # a USSD path that sent an SMS must not be resumed (it would send again)
+    reason = guard.blocked(to)
+    if reason:
+        log_blocked(to, message, reason)
+        return
     if is_test_account(to):
         log.info("SMS to test account %s not sent: %s", to, message[:60])
         return
@@ -42,7 +52,12 @@ def send_sms_async(to, message):
     threading.Thread(target=_send, daemon=True).start()
 
 
-def start_call_async(to):
+def start_call_async(to, connect_to=None):
+    """Ring `to`; when they answer, /voice connects them to connect_to."""
+    reason = guard.blocked(to) or (connect_to and guard.blocked(connect_to))
+    if reason:
+        log.info("DEMO call to %s not started (%s)", to, reason)
+        return
     if is_test_account(to):
         log.info("Call to test account %s not started", to)
         return

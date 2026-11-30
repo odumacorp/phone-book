@@ -4,6 +4,7 @@ from xml.sax.saxutils import quoteattr
 
 from pb.config import log
 from pb.contacts import pop_pending_call
+from pb.demo import guard
 from pb.text import PIN_RE, end, normalize_phone
 from pb.ussd.session import handle
 from pb.web import app
@@ -18,7 +19,7 @@ def voice_callback():
     for number in (request.values.get("destinationNumber"), request.values.get("callerNumber")):
         if number and not contact_phone:
             contact_phone = pop_pending_call(number)
-    if contact_phone:
+    if contact_phone and not guard.blocked(contact_phone):
         body = f"<Dial phoneNumbers={quoteattr(contact_phone)} />"
     else:
         body = "<Say>Sorry, this call could not be connected.</Say>"

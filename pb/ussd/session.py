@@ -279,6 +279,7 @@ def run_menu(owner, caller, path, session_id, state, mac, login_id):
         end_ussd_login(login_id, "logged out on USSD")
         return end("You are logged out of Remote Phone-Book. Dial again to log in.")
     g.action_done = False
+    g.sms_owner = owner  # the demo guard: whose session any text or call belongs to
     g.ussd_login_id = login_id  # the dashboard marks the session when the member reaches a contact
     body = menu(owner, caller, path)
     if body.startswith("CON "):

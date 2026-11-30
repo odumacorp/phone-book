@@ -1,0 +1,16 @@
+{% extends "platform/base.html" %}
+{% set section = 'audit' %}
+{% block title %}Audit log · {{ org.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Audit log</h1>
+  <p>Who changed what in {{ org.name }}, newest first (the last {{ limit }} entries). Entries can't be edited or removed here.</p></div>
+<div class="card" style="overflow-x:auto">
+  <table>
+    <tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr>
+    {% for r in rows %}
+    <tr><td style="white-space:nowrap">{{ fmt_time(r.at) }}</td><td>{{ r.who }}</td><td>{{ r.action }}</td>
+      <td style="overflow-wrap:anywhere">{% for line in r.lines %}<div>{{ line }}</div>{% endfor %}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Nothing yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -5,6 +5,8 @@ Lists are 4 per screen with 98 for more; notices open page by page with 98 and c
 contacts open the usual contact menu (call, SMS, copy number). Every read is filtered by the member's roles
 (pb.org.content), and an organisation that allows only members' own phones is closed to borrowed phones.
 """
+from flask import g
+
 from pb.config import MORE, PAGE_SIZE, SMS_CHUNK
 from pb.messaging import send_sms_async
 from pb import messaging
@@ -16,6 +18,7 @@ from pb.ussd.screens import INVALID, screen
 
 NOTICE_PAGE = 112  # characters of notice text per screen, leaving room for the page and option lines
 TITLE_MAX = 24
+ORG_NAME_MAX = 30  # the organisation's name heads its own menu, so it gets more room
 NOT_A_MEMBER = "You're not in any organisation yet. Ask your organisation to add your phone number."
 
 
@@ -60,12 +63,13 @@ def organisations_menu(owner, caller, rest, contact_menu):
         org = orgs[0]
     else:
         if not rest:
-            lines = "\n".join(f"{i}. {plain_text(o['name'])[:TITLE_MAX]}" for i, o in enumerate(orgs[:8], 1))
+            room = ORG_NAME_MAX if len(orgs) <= 4 else TITLE_MAX
+            lines = "\n".join(f"{i}. {plain_text(o['name'])[:room]}" for i, o in enumerate(orgs[:8], 1))
             return screen(f"My organisations:\n{lines}")
         if not rest[0].isdigit() or not 1 <= int(rest[0]) <= min(len(orgs), 8):
             return screen(INVALID)
         org, rest = orgs[int(rest[0]) - 1], rest[1:]
-    tenant_id, name = org["tenant_id"], plain_text(org["name"])[:TITLE_MAX]
+    tenant_id, name = org["tenant_id"], plain_text(org["name"])[:ORG_NAME_MAX]
     if caller != owner and not tenancy.allow_other_phone(tenant_id, owner):
         return screen(f"{name} can only be used from your own phone number. Dial from your phone.")
     return org_menu(org, owner, caller, rest, contact_menu)
@@ -74,7 +78,8 @@ def organisations_menu(owner, caller, rest, contact_menu):
 def org_menu(org, owner, caller, rest, contact_menu, roles=None, simulate=False):
     """One organisation's USSD menu. roles: view as these roles instead of `owner`'s (the portal preview);
     simulate: actions (SMS me this) only say what would happen."""
-    tenant_id, name = org["tenant_id"], plain_text(org["name"])[:TITLE_MAX]
+    tenant_id, name = org["tenant_id"], plain_text(org["name"])[:ORG_NAME_MAX]
+    g.sms_tenant = tenant_id  # anything texted from here is on this organisation's behalf
     notices = content.visible_notices(tenant_id, owner, roles=roles)
     options = []
     if tenancy.module_enabled(tenant_id, "announcements"):
@@ -143,7 +148,7 @@ def contacts_screen(tenant_id, owner, caller, sub, contact_menu, roles=None):
     if not sub:
         track.lookup(owner, "ussd", "org_contacts", tenant_id)
     groups = sorted({r["group_name"] or "Other" for r in rows}, key=lambda g: (g == "Other", g.lower()))
-    if len(groups) > 1:
+    if len(groups) > 1 and len(rows) > PAGE_SIZE:  # a list that fits one screen skips the categories
         page, i = page_and_rest(len(groups), sub)
         chunk = groups[page * PAGE_SIZE:(page + 1) * PAGE_SIZE]
         first = page * PAGE_SIZE + 1

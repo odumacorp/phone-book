@@ -235,7 +235,7 @@ def contact_menu(owner, caller, contact, rest):
     # Call: Africa's Talking rings the caller, then /voice bridges them to the contact
     if action == "1":
         save_pending_call(caller, phone)
-        start_call_async(caller)
+        start_call_async(caller, phone)
         return end(f"We are calling you now. Answer to be connected to {name}.")
 
     if action in ("2", "3") and sms is None:

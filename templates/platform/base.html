@@ -44,6 +44,7 @@
       <div class="nav-sep" role="separator"></div>
       {% if 'settings' in areas %}<a class="item" href="{{ o }}/panel#card-billing"><span class="icon">💳</span>Billing (M-Pesa)</a>{% endif %}
       <a class="item soon" aria-disabled="true"><span class="icon">🔌</span>Integrations</a>
+      {% if 'audit' in areas %}<a class="item {{ 'active' if section == 'audit' }}" href="{{ o }}/audit"><span class="icon">🕘</span>Audit log</a>{% endif %}
       {% if 'history' in areas %}<a class="item {{ 'active' if section == 'history' }}" href="{{ o }}/history"><span class="icon">🗃️</span>History</a>{% endif %}
       {% if 'settings' in areas %}<a class="item {{ 'active' if section == 'settings' }}" href="{{ o }}/settings"><span class="icon">⚙️</span>Settings</a>{% endif %}
       {% if not is_staff %}<a class="item" href="/platform/org"><span class="icon">↔️</span>Switch organisation</a>{% endif %}

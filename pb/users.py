@@ -75,6 +75,35 @@ def emails_json(owner):
     ]
 
 
+def set_name(phone, name):
+    execute("UPDATE users SET name = ? WHERE phone = ?", (" ".join(str(name or "").split())[:80] or None, phone))
+    get_user(phone, fresh=True)
+
+
+# Everything stored about one account (table, columns holding its phone number)
+ACCOUNT_TABLES = (
+    ("contacts", ("owner",)), ("user_emails", ("owner",)), ("user_photos", ("phone",)), ("app_sessions", ("owner",)),
+    ("ussd_sessions", ("owner",)), ("ussd_resume", ("caller", "owner")), ("login_logs", ("owner",)),
+    ("notifications", ("owner",)), ("notification_log", ("owner",)), ("pin_resets", ("phone",)), ("email_codes", ("phone",)),
+    ("pending_calls", ("user_phone",)), ("otp_codes", ("phone",)), ("lookups", ("owner",)), ("users", ("phone",)),
+)
+
+
+def delete_account(phone):
+    """Delete an account and what it stored. Used to remove demo accounts; the audit log is kept."""
+    for table, columns in ACCOUNT_TABLES:
+        for column in columns:
+            execute(f"DELETE FROM {table} WHERE {column} = ?", (phone,))
+    g.get("users", {}).pop(phone, None)
+
+
+def delete_org_notifications(phones, org_name):
+    """Take an organisation's notifications out of accounts that are being kept."""
+    for phone in phones:
+        execute("DELETE FROM notifications WHERE owner = ? AND kind = 'org' AND substr(title, 1, ?) = ?",
+                (phone, len(org_name) + 1, f"{org_name}:"))
+
+
 def set_disabled(actor, phone, disabled):
     """Turn an account off (it can't log in anywhere and its open sessions end) or back on. Data is kept."""
     from pb.audit import audit

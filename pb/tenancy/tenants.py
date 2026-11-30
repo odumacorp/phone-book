@@ -400,6 +400,39 @@ def set_org_titles(actor, tenant_id, titles):
     return clean
 
 
+def demo_tenants():
+    """{tenant id: demo tag} for organisations created as demo data."""
+    return {r["tenant_id"]: r["value"] for r in fetch_all("SELECT tenant_id, value FROM tenant_settings WHERE key = 'demo'")}
+
+
+def delete_tenant_row(tenant_id):
+    """The last step of removing a demo organisation (pb.demo.remove), after its tenant-owned records: its roles,
+    role assignments, dashboard records and the organisation itself. The audit log is kept."""
+    if TenantRepo(tenant_id).one("tenant_settings") or TenantRepo(tenant_id).one("memberships"):
+        raise ValueError("Remove the organisation's records first.")
+    execute("DELETE FROM role_assignments WHERE tenant_id = ?", (tenant_id,))
+    execute("DELETE FROM role_permissions WHERE role_id IN (SELECT id FROM roles WHERE tenant_id = ?)", (tenant_id,))
+    execute("DELETE FROM roles WHERE tenant_id = ?", (tenant_id,))
+    execute("DELETE FROM deliveries WHERE tenant_id = ?", (tenant_id,))
+    execute("DELETE FROM lookups WHERE tenant_id = ?", (tenant_id,))
+    execute("DELETE FROM tenants WHERE id = ?", (tenant_id,))
+    rbac.clear_cache()
+
+
+def phone_uses(phone, except_tenant=0):
+    """Where a number is already used in organisations (as a member or a directory contact), apart from except_tenant."""
+    uses = []
+    if fetch_one("SELECT 1 AS x FROM memberships WHERE user_phone = ? AND tenant_id <> ?", (phone, except_tenant)):
+        uses.append("a member of an organisation")
+    if fetch_one("SELECT 1 AS x FROM org_contacts WHERE phone = ? AND tenant_id <> ?", (phone, except_tenant)):
+        uses.append("an organisation's contact")
+    return uses
+
+
+def tenants_named(name):
+    return [r["id"] for r in fetch_all("SELECT id FROM tenants WHERE LOWER(name) = ?", (name.lower(),))]
+
+
 def phones_in_organisations():
     """Every phone number with an active membership somewhere (the platform's People page: who is an individual)."""
     return {r["user_phone"] for r in fetch_all("SELECT DISTINCT user_phone FROM memberships WHERE status = 'active'")}

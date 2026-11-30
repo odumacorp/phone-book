@@ -132,7 +132,11 @@ export default function App() {
   );
 }
 
+const AT_SIMULATOR_URL = 'https://developers.africastalking.com/simulator';
+
 function Main() {
+  // The phonebook already being opened for the "choose contacts" screen (website only)
+  const phonePick = useRef<Promise<SyncContact[] | null> | null>(null);
   const ask = useDialog();
   const narrow = useWindowDimensions().width < 480; // phones: logo only, so the header buttons fit
   const [token, setToken] = useState<string | null>(null);
@@ -269,13 +273,27 @@ function Main() {
   else if (view === 'orgs')
     content = <OrganisationsScreen token={token} onBack={back} onLogout={logout} setInnerBack={(fn) => (innerBack.current = fn)} />;
   else if (view === 'addContact')
-    content = <AddContactScreen token={token} onDone={(msg) => loggedIn(token, msg)} onCancel={back} onLogout={logout} />;
+    content = (
+      <AddContactScreen
+        token={token}
+        onDone={(msg) => loggedIn(token, msg)}
+        onCancel={back}
+        onLogout={logout}
+        onFromPhone={() => {
+          // On the website the phonebook can only open straight from a tap, so it opens here
+          phonePick.current = isWeb ? readDeviceContacts() : null;
+          setView('pickContacts');
+        }}
+      />
+    );
   else if (view === 'editContact' && editing)
     content = (
       <AddContactScreen token={token} contact={editing} onDone={(msg) => loggedIn(token, msg)} onCancel={back} onLogout={logout} />
     );
   else if (view === 'pickContacts')
-    content = <PickContactsScreen token={token} onDone={(msg) => loggedIn(token, msg)} onCancel={back} onLogout={logout} />;
+    content = (
+      <PickContactsScreen token={token} opened={phonePick.current} onDone={(msg) => loggedIn(token, msg)} onCancel={back} onLogout={logout} />
+    );
   else if (view === 'changePin')
     content = <ChangePinScreen token={token} onDone={(t) => loggedIn(t, 'USSD PIN changed.')} onCancel={back} onLogout={logout} />;
   else
@@ -311,6 +329,7 @@ function Main() {
           setView('editContact');
         }}
         onPickContacts={() => {
+          phonePick.current = null;
           setNotice('');
           setView('pickContacts');
         }}
@@ -395,7 +414,7 @@ function Main() {
         ) : null}
       </View>
         {token && !booting && view === 'sync' ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.quickNav} contentContainerStyle={styles.quickNavIn}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.quickNav} contentContainerStyle={[styles.quickNavIn, isWeb && styles.quickNavWrap]}>
             {me?.organisations ? (
               <Pressable style={styles.navChip} onPress={() => setView('orgs')} accessibilityRole="button">
                 <Text style={styles.navChipText}>🏢 My organisations</Text>
@@ -409,6 +428,20 @@ function Main() {
             <Pressable style={styles.navChip} onPress={() => setView('emergency')} accessibilityRole="button">
               <Text style={styles.navChipText}>🚨 Emergency</Text>
             </Pressable>
+            {isWeb ? (
+              <>
+                <Pressable style={styles.navChip} onPress={() => openSite('/simulator')} accessibilityRole="link">
+                  <Text style={styles.navChipText}>#️⃣ USSD simulator</Text>
+                </Pressable>
+                <Pressable
+                  style={styles.navChip}
+                  onPress={() => window.open(AT_SIMULATOR_URL, '_blank', 'noopener')}
+                  accessibilityRole="link"
+                >
+                  <Text style={styles.navChipText}>🌍 Africa&apos;s Talking simulator ↗</Text>
+                </Pressable>
+              </>
+            ) : null}
             {showAndroidAppButton ? (
               <Pressable
                 style={styles.navChip}
@@ -1588,12 +1621,14 @@ function AddContactScreen({
   onDone,
   onCancel,
   onLogout,
+  onFromPhone,
 }: {
   token: string;
   contact?: Contact;
   onDone: (message: string) => void;
   onCancel: () => void;
   onLogout: () => void;
+  onFromPhone?: () => void;
 }) {
   const ask = useDialog();
   const [name, setNameText] = useState(contact?.name ?? '');
@@ -1643,6 +1678,16 @@ function AddContactScreen({
   return (
     <Form>
       <Text style={styles.heading}>{contact ? 'Edit contact' : 'Add contact'}</Text>
+      {!contact && onFromPhone ? (
+        <>
+          <SecondaryButton title="📲 Add from phone contacts" onPress={onFromPhone} disabled={busy} />
+          <Text style={styles.hint}>
+            {isWeb && contactSource === 'file'
+              ? 'This browser cannot open a phonebook: choose a contacts file (.vcf), then tick the ones to add.'
+              : 'Pick several at once from your phonebook. Or type one below.'}
+          </Text>
+        </>
+      ) : null}
       <Text style={styles.label}>Name</Text>
       <TextInput placeholderTextColor={COLORS.placeholder} style={styles.input} value={name} onChangeText={setNameText} placeholder="e.g. Mama Mboga" maxLength={60} />
       <Text style={styles.label}>Phone number</Text>
@@ -1738,11 +1783,13 @@ type DeviceEntry = SyncContact & { key: string; saved: boolean };
 /** Choose which of the phone's contacts go into the Remote Phonebook (instead of uploading them all). */
 function PickContactsScreen({
   token,
+  opened,
   onDone,
   onCancel,
   onLogout,
 }: {
   token: string;
+  opened?: Promise<SyncContact[] | null> | null;
   onDone: (message: string) => void;
   onCancel: () => void;
   onLogout: () => void;
@@ -1753,7 +1800,7 @@ function PickContactsScreen({
   const [status, setStatus] = useState('');
   const { busy, error, setError, run } = useForm();
   // On the website, the phonebook picker / file chooser can only open from a tap
-  const [waitingForTap, setWaitingForTap] = useState(isWeb);
+  const [waitingForTap, setWaitingForTap] = useState(isWeb && !opened);
 
   const load = async (devicePromise: Promise<SyncContact[] | null>) => {
     try {
@@ -1784,7 +1831,8 @@ function PickContactsScreen({
   };
 
   useEffect(() => {
-    if (!isWeb) load(readDeviceContacts());
+    if (opened) load(opened);
+    else if (!isWeb) load(readDeviceContacts());
   }, [token]);
 
   // Contacts access changed (e.g. more contacts shared in phone settings): read the phonebook again
@@ -3283,6 +3331,7 @@ const styles = StyleSheet.create({
   headerButtonMain: { color: '#fff', backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   quickNav: { flexGrow: 0, marginTop: -10, marginBottom: 14 },
   quickNavIn: { gap: 8, paddingRight: 8 },
+  quickNavWrap: { flexWrap: 'wrap', width: '100%' }, // on the website every button stays in view
   navChip: { borderWidth: 1, borderColor: COLORS.border, backgroundColor: '#fff', borderRadius: 99, paddingVertical: 8, paddingHorizontal: 14 },
   navChipMain: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   navChipText: { fontSize: 14, fontWeight: '600', color: COLORS.text },
